@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Interactive DBpedia Knowledge Graph Explorer - Sunburst Taxonomy Visualization">
+    <title>DBpedia Sunburst Explorer</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <span class="logo-icon">🌐</span>
+                    <h1>DBpedia Explorer</h1>
+                </div>
+                <p class="tagline">Interactive Knowledge Graph Taxonomy Visualization</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Breadcrumb Trail -->
+            <nav class="breadcrumb-container">
+                <div id="breadcrumb" class="breadcrumb">
+                    <span class="breadcrumb-item root">Root</span>
+                </div>
+            </nav>
+
+            <!-- Chart Container -->
+            <div class="chart-wrapper">
+                <div id="sunburst-chart" class="chart-container">
+                    <div class="loading-state" id="loading">
+                        <div class="spinner"></div>
+                        <p>Loading taxonomy data...</p>
+                    </div>
+                </div>
+
+                <!-- Info Panel -->
+                <aside class="info-panel" id="info-panel">
+                    <div class="panel-header">
+                        <h2>Selection Details</h2>
+                    </div>
+                    <div class="panel-content">
+                        <div class="stat-item">
+                            <span class="stat-label">Name</span>
+                            <span class="stat-value" id="stat-name">—</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Type</span>
+                            <span class="stat-value" id="stat-type">—</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Incoming Links</span>
+                            <span class="stat-value" id="stat-links">—</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Popularity Score</span>
+                            <span class="stat-value" id="stat-score">—</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Depth Level</span>
+                            <span class="stat-value" id="stat-depth">—</span>
+                        </div>
+                    </div>
+                    <div class="panel-footer">
+                        <p class="hint">Click on a segment to zoom in<br>Click center to zoom out</p>
+                    </div>
+                </aside>
+            </div>
+
+            <!-- Legend -->
+            <div class="legend-container">
+                <h3>Depth Legend</h3>
+                <div class="legend" id="legend"></div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Data sourced from <a href="https://dbpedia.org" target="_blank" rel="noopener">DBpedia</a> • 
+               Visualization powered by <a href="https://d3js.org" target="_blank" rel="noopener">D3.js</a></p>
+        </footer>
+    </div>
+
+    <!-- Tooltip -->
+    <div id="tooltip" class="tooltip"></div>
+
+    <!-- D3.js -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="sunburst.js"></script>
+</body>
+</html>
