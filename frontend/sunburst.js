@@ -1,7 +1,11 @@
 /**
- * DBpedia Sunburst Visualization
- * Based on Observable's Zoomable Sunburst (d3.js)
- * https://observablehq.com/@d3/zoomable-sunburst
+ * Scrollable Sunburst Visualization
+ * Based on Observable's Zoomable Sunburst with rank window navigation
+ * 
+ * Features:
+ * - Click to zoom into categories
+ * - Shift+Scroll to paginate through ranked entities
+ * - Shows rank window indicator (e.g., "Showing ranks 1-10")
  */
 
 (function() {
@@ -10,30 +14,89 @@
     const CONFIG = {
         dataUrl: '../backend/sunburst_data.json',
         width: 928,
+        rankWindowSize: 10,  // How many entities to show at a time per category
     };
+
+    // State
+    let fullData = null;
+    let currentRankOffset = 0;
 
     const chartContainer = document.getElementById('sunburst-chart');
     const loadingEl = document.getElementById('loading');
     const breadcrumbEl = document.getElementById('breadcrumb');
 
+    // Create rank indicator element
+    const rankIndicator = document.createElement('div');
+    rankIndicator.id = 'rank-indicator';
+    rankIndicator.style.cssText = `
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(0,0,0,0.8);
+        color: #fff;
+        padding: 10px 20px;
+        border-radius: 20px;
+        font-size: 14px;
+        z-index: 1000;
+        display: none;
+        backdrop-filter: blur(10px);
+    `;
+    document.body.appendChild(rankIndicator);
+
     async function loadData() {
         try {
             const response = await fetch(CONFIG.dataUrl);
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            const data = await response.json();
-            buildChart(data);
+            fullData = await response.json();
+            buildChart(filterByRank(fullData, currentRankOffset, CONFIG.rankWindowSize));
+            updateRankIndicator();
         } catch (error) {
             console.error('Error loading data:', error);
             loadingEl.innerHTML = `
                 <p style="color: var(--text-secondary);">
                     ⚠️ Failed to load data.<br>
-                    <small>Run: <code style="color: var(--accent-primary);">python backend/dbpedia_fetcher.py</code></small>
+                    <small>Run: <code style="color: var(--accent-primary);">python backend/wikidata_fetcher.py</code></small>
                 </p>
             `;
         }
     }
 
+    /**
+     * Filter entities to show only a specific rank window
+     */
+    function filterByRank(node, offset, limit) {
+        const filtered = { name: node.name };
+        
+        if (node.children && node.children.length > 0) {
+            // Check if children are entities (have real_value) or categories
+            const hasEntityChildren = node.children.some(c => c.real_value !== undefined);
+            
+            if (hasEntityChildren) {
+                // Sort by popularity and take window
+                const sorted = [...node.children].sort((a, b) => (b.real_value || 0) - (a.real_value || 0));
+                filtered.children = sorted.slice(offset, offset + limit);
+            } else {
+                // Recurse into category nodes
+                filtered.children = node.children.map(c => filterByRank(c, offset, limit));
+            }
+        } else if (node.value !== undefined) {
+            filtered.value = node.value;
+        }
+        
+        return filtered;
+    }
+
+    function updateRankIndicator() {
+        const start = currentRankOffset + 1;
+        const end = currentRankOffset + CONFIG.rankWindowSize;
+        rankIndicator.textContent = `📊 Showing ranks ${start}-${end} | Shift+Scroll to navigate`;
+        rankIndicator.style.display = 'block';
+    }
+
     function buildChart(data) {
+        // Clear previous chart
+        chartContainer.innerHTML = '';
         loadingEl.classList.add('hidden');
 
         const width = CONFIG.width;
@@ -41,12 +104,12 @@
         const radius = width / 6;
 
         // Color scale based on top-level categories
-        const color = d3.scaleOrdinal(d3.quantize(d3.interpolateRainbow, data.children.length + 1));
+        const color = d3.scaleOrdinal(d3.quantize(d3.interpolateRainbow, data.children?.length + 1 || 2));
 
         // Compute the layout
         const hierarchy = d3.hierarchy(data)
-            .sum(d => d.value)
-            .sort((a, b) => b.value - a.value);
+            .sum(d => d.value || 0)
+            .sort((a, b) => (b.value || 0) - (a.value || 0));
         
         const root = d3.partition()
             .size([2 * Math.PI, hierarchy.height + 1])
@@ -90,10 +153,14 @@
             .style("cursor", "pointer")
             .on("click", clicked);
 
-        // Tooltips
+        // Tooltips with rank info
         const format = d3.format(",d");
         path.append("title")
-            .text(d => `${d.ancestors().map(d => d.data.name).reverse().join(" › ")}\n${format(d.value)}`);
+            .text(d => {
+                const ancestors = d.ancestors().map(d => d.data.name).reverse().join(" › ");
+                const rank = d.data.real_value !== undefined ? `\nPopularity: ${format(d.data.real_value)}` : '';
+                return `${ancestors}${rank}`;
+            });
 
         // Labels
         const label = svg.append("g")
@@ -128,6 +195,19 @@
 
         // Initial breadcrumb
         updateBreadcrumb(root);
+
+        // Scroll handler for rank navigation
+        svg.on("wheel", (event) => {
+            if (event.shiftKey) {
+                event.preventDefault();
+                const delta = event.deltaY > 0 ? CONFIG.rankWindowSize : -CONFIG.rankWindowSize;
+                currentRankOffset = Math.max(0, currentRankOffset + delta);
+                
+                // Rebuild chart with new rank window
+                buildChart(filterByRank(fullData, currentRankOffset, CONFIG.rankWindowSize));
+                updateRankIndicator();
+            }
+        });
 
         // Click handler for zoom
         function clicked(event, p) {
@@ -198,6 +278,23 @@
             });
         }
     }
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+            currentRankOffset += CONFIG.rankWindowSize;
+            buildChart(filterByRank(fullData, currentRankOffset, CONFIG.rankWindowSize));
+            updateRankIndicator();
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+            currentRankOffset = Math.max(0, currentRankOffset - CONFIG.rankWindowSize);
+            buildChart(filterByRank(fullData, currentRankOffset, CONFIG.rankWindowSize));
+            updateRankIndicator();
+        } else if (e.key === 'Home') {
+            currentRankOffset = 0;
+            buildChart(filterByRank(fullData, currentRankOffset, CONFIG.rankWindowSize));
+            updateRankIndicator();
+        }
+    });
 
     document.addEventListener('DOMContentLoaded', loadData);
 })();

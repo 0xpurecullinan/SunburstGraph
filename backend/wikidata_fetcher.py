@@ -34,7 +34,7 @@ INDUSTRIES = {
 
 # Choose which industries to include (or "all" for all of them)
 SELECTED_INDUSTRIES = ["technology", "finance", "automotive", "entertainment"]
-TOP_N_RESULTS = 15
+TOP_N_RESULTS = 100  # Increased for scrollable sunburst demo
 MAX_WORKERS = 3  # Wikidata is stricter on rate limiting
 
 CACHE_DIR = Path(__file__).parent / ".cache_wikidata"
