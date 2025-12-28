@@ -20,6 +20,7 @@
     // State
     let fullData = null;
     let currentRankOffset = 0;
+    let maxEntityCount = 0;  // Track the maximum entities available
 
     const chartContainer = document.getElementById('sunburst-chart');
     const loadingEl = document.getElementById('loading');
@@ -49,6 +50,7 @@
             const response = await fetch(CONFIG.dataUrl);
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             fullData = await response.json();
+            maxEntityCount = countMaxEntities(fullData);  // Calculate bounds
             buildChart(filterByRank(fullData, currentRankOffset, CONFIG.rankWindowSize));
             updateRankIndicator();
         } catch (error) {
@@ -63,21 +65,33 @@
     }
 
     /**
+     * Count maximum entities in any leaf category
+     */
+    function countMaxEntities(node) {
+        if (!node.children || node.children.length === 0) return 0;
+        
+        const hasEntityChildren = node.children.some(c => c.real_value !== undefined);
+        if (hasEntityChildren) {
+            return node.children.length;
+        }
+        
+        // Recurse and find max across all categories
+        return Math.max(...node.children.map(c => countMaxEntities(c)));
+    }
+
+    /**
      * Filter entities to show only a specific rank window
      */
     function filterByRank(node, offset, limit) {
         const filtered = { name: node.name };
         
         if (node.children && node.children.length > 0) {
-            // Check if children are entities (have real_value) or categories
             const hasEntityChildren = node.children.some(c => c.real_value !== undefined);
             
             if (hasEntityChildren) {
-                // Sort by popularity and take window
                 const sorted = [...node.children].sort((a, b) => (b.real_value || 0) - (a.real_value || 0));
                 filtered.children = sorted.slice(offset, offset + limit);
             } else {
-                // Recurse into category nodes
                 filtered.children = node.children.map(c => filterByRank(c, offset, limit));
             }
         } else if (node.value !== undefined) {
@@ -89,8 +103,18 @@
 
     function updateRankIndicator() {
         const start = currentRankOffset + 1;
-        const end = currentRankOffset + CONFIG.rankWindowSize;
-        rankIndicator.textContent = `📊 Showing ranks ${start}-${end} | Shift+Scroll to navigate`;
+        const end = Math.min(currentRankOffset + CONFIG.rankWindowSize, maxEntityCount);
+        const atStart = currentRankOffset === 0;
+        const atEnd = currentRankOffset + CONFIG.rankWindowSize >= maxEntityCount;
+        
+        let statusText = `📊 Ranks ${start}-${end} of ${maxEntityCount}`;
+        if (maxEntityCount <= CONFIG.rankWindowSize) {
+            statusText = `📊 Showing all ${maxEntityCount} entities`;
+        } else {
+            statusText += atStart ? ' (at start)' : atEnd ? ' (at end)' : ' | Shift+Scroll';
+        }
+        
+        rankIndicator.textContent = statusText;
         rankIndicator.style.display = 'block';
     }
 
@@ -196,12 +220,16 @@
         // Initial breadcrumb
         updateBreadcrumb(root);
 
-        // Scroll handler for rank navigation
+        // Scroll handler for rank navigation (with bounds checking)
         svg.on("wheel", (event) => {
-            if (event.shiftKey) {
+            if (event.shiftKey && maxEntityCount > CONFIG.rankWindowSize) {
                 event.preventDefault();
                 const delta = event.deltaY > 0 ? CONFIG.rankWindowSize : -CONFIG.rankWindowSize;
-                currentRankOffset = Math.max(0, currentRankOffset + delta);
+                const newOffset = currentRankOffset + delta;
+                
+                // Bounds check: don't scroll past data limits
+                const maxOffset = Math.max(0, maxEntityCount - CONFIG.rankWindowSize);
+                currentRankOffset = Math.max(0, Math.min(maxOffset, newOffset));
                 
                 // Rebuild chart with new rank window
                 buildChart(filterByRank(fullData, currentRankOffset, CONFIG.rankWindowSize));
