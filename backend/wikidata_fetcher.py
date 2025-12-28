@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
 """
-Wikidata Sunburst Data Fetcher
+Wikidata Sunburst Data Fetcher (Wikipedia Categories Edition)
 
-Fetches hierarchical data from Wikidata SPARQL endpoint for D3.js Sunburst visualization.
+Fetches hierarchical data based on Wikipedia's Top-Level Categories:
+https://en.wikipedia.org/wiki/Wikipedia:Contents/Categories
 
-Advantages over DBpedia:
-- P452 (industry) allows filtering by business sector
-- P31 (instance of) for precise type matching
-- P279 (subclass of) for taxonomy traversal
-- Better maintained and more complete data
+Structure:
+Root -> Main Category (e.g., Technology, History) -> Subcategories -> Top Items
 """
 
 import json
@@ -16,27 +14,28 @@ import math
 import time
 import hashlib
 from pathlib import Path
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from SPARQLWrapper import SPARQLWrapper, JSON
 
 # --- CONFIGURATION ---
-# Industry codes (Wikidata Q-IDs)
-INDUSTRIES = {
-    "technology": "Q11661",      # Information technology industry
-    "finance": "Q43015",         # Financial services
-    "retail": "Q126793",         # Retail trade
-    "automotive": "Q190117",     # Automotive industry
-    "entertainment": "Q173799",  # Entertainment industry
-    "healthcare": "Q189458",     # Health care industry
-    "energy": "Q11451",          # Energy industry
-    "telecommunications": "Q1364107",  # Telecommunications industry
+# Wikipedia Main Categories mapped to Wikidata Topic QIDs
+ROOT_CATEGORIES = {
+    "Reference": "Q3",              # General reference (Reference work)
+    "Culture": "Q11042",            # Culture
+    "Geography": "Q1071",           # Geography
+    "Health": "Q12156",             # Health
+    "History": "Q309",              # History
+    "Human Activities": "Q1914636", # Human activity
+    "Mathematics": "Q395",          # Mathematics
+    "Science": "Q336",              # Science (Natural & Physical)
+    "People": "Q5",                 # Human (People and self)
+    "Philosophy": "Q5891",          # Philosophy
+    "Religion": "Q9174",            # Religion
+    "Society": "Q8425",             # Society
+    "Technology": "Q11016",         # Technology
 }
 
-# Choose which industries to include (or "all" for all of them)
-SELECTED_INDUSTRIES = ["technology", "finance", "automotive", "entertainment"]
-TOP_N_RESULTS = 100  # Increased for scrollable sunburst demo
-MAX_WORKERS = 3  # Wikidata is stricter on rate limiting
-
+TOP_N_RESULTS = 100
+MAX_WORKERS = 3
 CACHE_DIR = Path(__file__).parent / ".cache_wikidata"
 USE_CACHE = True
 
@@ -91,17 +90,24 @@ def execute_sparql(query: str, timeout: int = 60) -> dict:
         return {"results": {"bindings": []}}
 
 
-def get_companies_by_industry(industry_qid: str, industry_name: str) -> list:
+def get_top_items_by_category(category_qid: str, category_name: str) -> list:
     """
-    Fetch top companies in a specific industry, ranked by sitelinks (popularity proxy).
+    Fetch top items (instances or subclasses) for a category root.
     """
-    print(f"   📊 Fetching {industry_name} companies...")
+    print(f"   📊 Fetching top items for {category_name}...")
+    
+    # Query: Items that are instance of (P31) OR subclass of (P279) the category
+    # Recursion depth constrained to avoid timeouts, or use structure
+    # Optimized: Fetch items that DIRECTLY instance or subclass, or 1 level deep
     
     query = f"""
-    SELECT ?company ?companyLabel ?sitelinks WHERE {{
-      ?company wdt:P31/wdt:P279* wd:Q4830453 .  # instance of business or subclass
-      ?company wdt:P452 wd:{industry_qid} .      # industry = specified
-      ?company wikibase:sitelinks ?sitelinks .   # popularity metric
+    SELECT ?item ?itemLabel ?sitelinks WHERE {{
+      {{ 
+        ?item wdt:P31/wdt:P279? wd:{category_qid} .  # Instance of cat or subcat
+      }} UNION {{
+        ?item wdt:P279 wd:{category_qid} .           # Subclass of cat
+      }}
+      ?item wikibase:sitelinks ?sitelinks .
       
       SERVICE wikibase:label {{ bd:serviceParam wikibase:language "en" . }}
     }}
@@ -111,43 +117,41 @@ def get_companies_by_industry(industry_qid: str, industry_name: str) -> list:
     
     results = execute_sparql(query)
     entities = []
-    seen_names = set()  # Deduplication
+    seen_names = set()
     
     for res in results["results"]["bindings"]:
         sitelinks = int(res.get("sitelinks", {}).get("value", 1))
-        name = res.get("companyLabel", {}).get("value", "Unknown")
+        name = res.get("itemLabel", {}).get("value", "Unknown")
         
-        # Skip if name is just a Q-ID (no English label)
         if name.startswith("Q") and name[1:].isdigit():
             continue
-        
-        # Skip duplicates
         if name in seen_names:
             continue
         seen_names.add(name)
         
-        # EQUAL ARCS: Use uniform value=1 (no log scaling)
-        # real_value still stores popularity for tooltips
         entities.append({
             "name": name,
-            "value": 1,  # Uniform size for all arcs
+            "value": 1,
             "real_value": sitelinks,
         })
     
-    time.sleep(0.5)  # Rate limiting
+    time.sleep(0.5)
     return entities
 
 
-def get_industry_subclasses(industry_qid: str) -> list:
+def get_subcategories(category_qid: str) -> list:
     """
-    Get subclasses/subdivisions of an industry for deeper hierarchy.
+    Get direct subclasses of a category.
     """
     query = f"""
     SELECT ?subclass ?subclassLabel WHERE {{
-      ?subclass wdt:P279 wd:{industry_qid} .
+      ?subclass wdt:P279 wd:{category_qid} .
+      ?subclass wikibase:sitelinks ?links .
+      FILTER(?links > 10)  # Only meaningful subcategories
       SERVICE wikibase:label {{ bd:serviceParam wikibase:language "en" . }}
     }}
-    LIMIT 10
+    ORDER BY DESC(?links)
+    LIMIT 8
     """
     
     results = execute_sparql(query)
@@ -163,61 +167,52 @@ def get_industry_subclasses(industry_qid: str) -> list:
     return subclasses
 
 
-def build_industry_tree() -> dict:
+def build_knowledge_tree() -> dict:
     """
-    Build a hierarchical tree organized by industry sectors.
+    Build hierarchical tree from Wikipedia Top-Level Categories.
     """
     root = {
-        "name": "Global Companies",
+        "name": "Wikipedia Knowledge",
         "children": []
     }
     
-    for industry_key in SELECTED_INDUSTRIES:
-        if industry_key not in INDUSTRIES:
-            continue
-            
-        industry_qid = INDUSTRIES[industry_key]
-        industry_name = industry_key.title()
+    for name, qid in ROOT_CATEGORIES.items():
+        print(f"\n📚 Processing Category: {name} ({qid})...")
         
-        print(f"\n🏭 Processing {industry_name} industry...")
-        
-        industry_node = {
-            "name": industry_name,
+        category_node = {
+            "name": name,
             "children": []
         }
         
-        # Get top companies in this industry
-        companies = get_companies_by_industry(industry_qid, industry_name)
-        
-        if companies:
-            # Add companies directly under industry with count
+        # 1. Get Top Items directly under this category
+        top_items = get_top_items_by_category(qid, name)
+        if top_items:
             direct_node = {
-                "name": f"{industry_name} Leaders",
-                "entity_count": len(companies),  # Add count
-                "children": companies
+                "name": f"Top {name} Concepts",
+                "entity_count": len(top_items),
+                "children": top_items
             }
-            industry_node["children"].append(direct_node)
-        
-        # Try to get industry subdivisions
-        subclasses = get_industry_subclasses(industry_qid)
-        
-        for subclass in subclasses[:5]:  # Limit subdivisions
-            sub_companies = get_companies_by_industry(subclass["qid"], subclass["label"])
-            if sub_companies:
+            category_node["children"].append(direct_node)
+            
+        # 2. Get Major Subcategories
+        subcats = get_subcategories(qid)
+        for sub in subcats:
+            sub_items = get_top_items_by_category(sub["qid"], sub["label"])
+            if sub_items:
                 sub_node = {
-                    "name": subclass["label"],
-                    "entity_count": len(sub_companies),  # Add count
-                    "children": sub_companies
+                    "name": sub["label"],
+                    "entity_count": len(sub_items),
+                    "children": sub_items
                 }
-                industry_node["children"].append(sub_node)
+                category_node["children"].append(sub_node)
         
-        if industry_node["children"]:
-            # Add total count to industry
-            industry_node["entity_count"] = sum(
+        # Add totals
+        if category_node["children"]:
+            category_node["entity_count"] = sum(
                 c.get("entity_count", len(c.get("children", []))) 
-                for c in industry_node["children"]
+                for c in category_node["children"]
             )
-            root["children"].append(industry_node)
+            root["children"].append(category_node)
     
     return root
 
@@ -225,15 +220,12 @@ def build_industry_tree() -> dict:
 def main():
     start_time = time.time()
     
-    print("🌐 Wikidata Sunburst Fetcher")
+    print("🌐 Wikidata Sunburst Fetcher (Wikipedia Categories)")
     print("=" * 50)
-    print(f"Industries: {', '.join(SELECTED_INDUSTRIES)}")
-    print(f"Top N per category: {TOP_N_RESULTS}")
     
-    # Build the tree
-    sunburst_json = build_industry_tree()
+    # Build tree
+    sunburst_json = build_knowledge_tree()
     
-    # Save output
     filename = "sunburst_data.json"
     with open(filename, "w", encoding="utf-8") as f:
         json.dump(sunburst_json, f, indent=2)
@@ -242,7 +234,6 @@ def main():
     print(f"\n{'='*50}")
     print(f"🎉 Success! Data saved to {filename}")
     print(f"⏱️  Total time: {elapsed:.1f}s")
-    print(f"📊 Cache dir: {CACHE_DIR}")
 
 
 if __name__ == "__main__":

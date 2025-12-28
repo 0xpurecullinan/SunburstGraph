@@ -8,28 +8,28 @@ Shared terminology to ensure clear communication.
 
 | Term | Definition | Example |
 |------|------------|---------|
-| **Root** | The center node of the sunburst | "Global Companies" |
-| **Industry** | Top-level category (depth 1) | Technology, Finance, Automotive |
-| **Subcategory** | Second-level grouping within an industry | "Technology Leaders", "information security" |
-| **Entity** | A leaf node representing a single company | Google, Apple, IBM |
+| **Root** | The center node of the sunburst | "Wikipedia Knowledge" |
+| **Industry** | Top-level category (depth 1) | Technology, History, Culture |
+| **Subcategory** | Second-level grouping | "Top Technology Concepts", "Nanotechnology" |
+| **Entity** | A leaf node representing a concept or item | AI, World War II, Einstein |
 
 ---
 
 ## Hierarchy Diagram
 
 ```
-Root (Global Companies)
-├── Industry (Technology)
-│   ├── Subcategory (Technology Leaders)
-│   │   ├── Entity (Google)
-│   │   ├── Entity (Apple)
-│   │   └── Entity (IBM)
-│   └── Subcategory (information security)
-│       ├── Entity (Lockheed Martin)
-│       └── Entity (BAE Systems)
-└── Industry (Finance)
-    └── Subcategory (Finance Leaders)
-        └── Entity (Goldman Sachs)
+Root (Wikipedia Knowledge)
+├── Category (Technology)
+│   ├── Subcategory (Top Technology Concepts)
+│   │   ├── Entity (Internet)
+│   │   ├── Entity (Computer)
+│   │   └── Entity (Artificial Intelligence)
+│   └── Subcategory (Nanotechnology)
+│       ├── Entity (Graphene)
+│       └── Entity (Carbon nanotube)
+└── Category (History)
+    └── Subcategory (Top History Concepts)
+        └── Entity (World War II)
 ```
 
 ---
