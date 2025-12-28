@@ -125,12 +125,12 @@ def get_companies_by_industry(industry_qid: str, industry_name: str) -> list:
         if name in seen_names:
             continue
         seen_names.add(name)
-            
-        log_value = math.log(sitelinks + 1)
         
+        # EQUAL ARCS: Use uniform value=1 (no log scaling)
+        # real_value still stores popularity for tooltips
         entities.append({
             "name": name,
-            "value": round(log_value, 2),
+            "value": 1,  # Uniform size for all arcs
             "real_value": sitelinks,
         })
     

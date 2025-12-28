@@ -9,187 +9,187 @@
           "children": [
             {
               "name": "Google",
-              "value": 5.33,
+              "value": 1,
               "real_value": 206
             },
             {
               "name": "Apple Inc.",
-              "value": 5.2,
+              "value": 1,
               "real_value": 180
             },
             {
               "name": "IBM",
-              "value": 4.74,
+              "value": 1,
               "real_value": 113
             },
             {
               "name": "Adobe",
-              "value": 4.47,
+              "value": 1,
               "real_value": 86
             },
             {
               "name": "Meta",
-              "value": 4.45,
+              "value": 1,
               "real_value": 85
             },
             {
               "name": "Hewlett-Packard",
-              "value": 4.44,
+              "value": 1,
               "real_value": 84
             },
             {
               "name": "DeepSeek",
-              "value": 4.34,
+              "value": 1,
               "real_value": 76
             },
             {
               "name": "OCLC, Inc.",
-              "value": 4.29,
+              "value": 1,
               "real_value": 72
             },
             {
               "name": "Uber",
-              "value": 4.29,
+              "value": 1,
               "real_value": 72
             },
             {
               "name": "Alphabet Inc.",
-              "value": 4.29,
+              "value": 1,
               "real_value": 72
             },
             {
               "name": "Tencent",
-              "value": 4.08,
+              "value": 1,
               "real_value": 58
             },
             {
               "name": "Bell Labs",
-              "value": 4.04,
+              "value": 1,
               "real_value": 56
             },
             {
               "name": "NEC",
-              "value": 3.93,
+              "value": 1,
               "real_value": 50
             },
             {
               "name": "Accenture",
-              "value": 3.93,
+              "value": 1,
               "real_value": 50
             },
             {
               "name": "ByteDance",
-              "value": 3.87,
+              "value": 1,
               "real_value": 47
             },
             {
               "name": "ATI Technologies",
-              "value": 3.81,
+              "value": 1,
               "real_value": 44
             },
             {
               "name": "BlackBerry",
-              "value": 3.76,
+              "value": 1,
               "real_value": 42
             },
             {
               "name": "SoftBank Group",
-              "value": 3.69,
+              "value": 1,
               "real_value": 39
             },
             {
               "name": "Digital Equipment Corporation",
-              "value": 3.66,
+              "value": 1,
               "real_value": 38
             },
             {
               "name": "DJI",
-              "value": 3.64,
+              "value": 1,
               "real_value": 37
             },
             {
               "name": "eToro",
-              "value": 3.61,
+              "value": 1,
               "real_value": 36
             },
             {
               "name": "Bolt",
-              "value": 3.43,
+              "value": 1,
               "real_value": 30
             },
             {
               "name": "Hewlett Packard Enterprise",
-              "value": 3.4,
+              "value": 1,
               "real_value": 29
             },
             {
               "name": "Similarweb",
-              "value": 3.4,
+              "value": 1,
               "real_value": 29
             },
             {
               "name": "HP Inc.",
-              "value": 3.4,
+              "value": 1,
               "real_value": 29
             },
             {
               "name": "Cray",
-              "value": 3.37,
+              "value": 1,
               "real_value": 28
             },
             {
               "name": "NCR Corporation",
-              "value": 3.33,
+              "value": 1,
               "real_value": 27
             },
             {
               "name": "Hoechst",
-              "value": 3.33,
+              "value": 1,
               "real_value": 27
             },
             {
               "name": "Unisys",
-              "value": 3.33,
+              "value": 1,
               "real_value": 27
             },
             {
               "name": "Grab",
-              "value": 3.22,
+              "value": 1,
               "real_value": 24
             },
             {
               "name": "Yelp",
-              "value": 3.22,
+              "value": 1,
               "real_value": 24
             },
             {
               "name": "Quanta Computer",
-              "value": 3.18,
+              "value": 1,
               "real_value": 23
             },
             {
               "name": "Fujitsu Siemens Computers",
-              "value": 3.09,
+              "value": 1,
               "real_value": 21
             },
             {
               "name": "Electronic Data Systems",
-              "value": 3.04,
+              "value": 1,
               "real_value": 20
             },
             {
               "name": "Symbolics",
-              "value": 2.94,
+              "value": 1,
               "real_value": 18
             },
             {
               "name": "National Instruments",
-              "value": 2.89,
+              "value": 1,
               "real_value": 17
             },
             {
               "name": "Yokogawa Electric",
-              "value": 2.89,
+              "value": 1,
               "real_value": 17
             }
           ]
@@ -199,22 +199,22 @@
           "children": [
             {
               "name": "BatchMaster Software",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "FinancialForce.com",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Deacom",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "DualEntry",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             }
           ]
@@ -224,82 +224,82 @@
           "children": [
             {
               "name": "Lockheed Martin",
-              "value": 4.25,
+              "value": 1,
               "real_value": 69
             },
             {
               "name": "BAE Systems",
-              "value": 3.69,
+              "value": 1,
               "real_value": 39
             },
             {
               "name": "Leonardo",
-              "value": 3.5,
+              "value": 1,
               "real_value": 32
             },
             {
               "name": "Panda Security",
-              "value": 3.3,
+              "value": 1,
               "real_value": 26
             },
             {
               "name": "Norman",
-              "value": 1.79,
+              "value": 1,
               "real_value": 5
             },
             {
               "name": "OPSWAT",
-              "value": 1.61,
+              "value": 1,
               "real_value": 4
             },
             {
               "name": "Audiocodes Ltd.",
-              "value": 1.61,
+              "value": 1,
               "real_value": 4
             },
             {
               "name": "Mimecast",
-              "value": 1.39,
+              "value": 1,
               "real_value": 3
             },
             {
               "name": "Positive Technologies",
-              "value": 1.39,
+              "value": 1,
               "real_value": 3
             },
             {
               "name": "Orca Security",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "NCC Group",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "IWall",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             },
             {
               "name": "TreeBox Solutions Pte Ltd",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             },
             {
               "name": "HYPR Corp",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             },
             {
               "name": "Mosaic451",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             },
             {
               "name": "CyPeace",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             }
           ]
@@ -309,137 +309,137 @@
           "children": [
             {
               "name": "Salesforce",
-              "value": 3.5,
+              "value": 1,
               "real_value": 32
             },
             {
               "name": "SAS Institute",
-              "value": 3.04,
+              "value": 1,
               "real_value": 20
             },
             {
               "name": "HubSpot",
-              "value": 2.56,
+              "value": 1,
               "real_value": 12
             },
             {
               "name": "Strategy",
-              "value": 2.4,
+              "value": 1,
               "real_value": 10
             },
             {
               "name": "Altair Engineering",
-              "value": 2.08,
+              "value": 1,
               "real_value": 7
             },
             {
               "name": "i2 Limited",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "Mixpanel",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "Numenta",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "INRIX",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "Catalist",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "Exacaster",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "Exceedra Software",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "BuzzAngle Music",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Platfora",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Networked Insights",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Lavastorm",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "LatentView",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Coherent Solutions",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "ThoughtSpot",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Psynalytics",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             },
             {
               "name": "beBettor",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             },
             {
               "name": "Affine Analytics",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             },
             {
               "name": "Delivery Science",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             },
             {
               "name": "Time Study",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             },
             {
               "name": "Tips.GG",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             },
             {
               "name": "Arcadia Solutions, LLC",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             },
             {
               "name": "Enverus",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             }
           ]
@@ -449,112 +449,112 @@
           "children": [
             {
               "name": "Stratfor",
-              "value": 3.47,
+              "value": 1,
               "real_value": 31
             },
             {
               "name": "Cognos",
-              "value": 2.64,
+              "value": 1,
               "real_value": 13
             },
             {
               "name": "Strategy",
-              "value": 2.4,
+              "value": 1,
               "real_value": 10
             },
             {
               "name": "Bureau van Dijk",
-              "value": 1.61,
+              "value": 1,
               "real_value": 4
             },
             {
               "name": "Sisense",
-              "value": 1.39,
+              "value": 1,
               "real_value": 3
             },
             {
               "name": "Panorama Software",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "XLCubed",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Kreller Companies",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Rosslyn Analytics",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Zoomdata",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Smith Brandon International",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Sentient Information Systems",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Onvia",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Latigent",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Dimensional Insight",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "CRU Group",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "CIBI Information",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Pilex B.V.",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             },
             {
               "name": "Megaputer Intelligence",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             },
             {
               "name": "Verizon Connect",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             },
             {
               "name": "IB5k",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             },
             {
               "name": "Phocas Software",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             }
           ]
@@ -569,272 +569,272 @@
           "children": [
             {
               "name": "Wise",
-              "value": 3.18,
+              "value": 1,
               "real_value": 23
             },
             {
               "name": "CITIC Group",
-              "value": 2.94,
+              "value": 1,
               "real_value": 18
             },
             {
               "name": "Hong Kong Exchanges and Clearing Limited",
-              "value": 2.89,
+              "value": 1,
               "real_value": 17
             },
             {
               "name": "CME Group",
-              "value": 2.83,
+              "value": 1,
               "real_value": 16
             },
             {
               "name": "Bankinter",
-              "value": 2.83,
+              "value": 1,
               "real_value": 16
             },
             {
               "name": "Canadian Tire",
-              "value": 2.77,
+              "value": 1,
               "real_value": 15
             },
             {
               "name": "Bank of the South",
-              "value": 2.71,
+              "value": 1,
               "real_value": 14
             },
             {
               "name": "FTSE Group",
-              "value": 2.64,
+              "value": 1,
               "real_value": 13
             },
             {
               "name": "Brazilian Development Bank",
-              "value": 2.64,
+              "value": 1,
               "real_value": 13
             },
             {
               "name": "Helaba",
-              "value": 2.56,
+              "value": 1,
               "real_value": 12
             },
             {
-              "name": "Uganda Securities Exchange",
-              "value": 2.48,
-              "real_value": 11
-            },
-            {
               "name": "Luxempart",
-              "value": 2.48,
+              "value": 1,
               "real_value": 11
             },
             {
-              "name": "ICR Inbursa",
-              "value": 2.4,
-              "real_value": 10
+              "name": "Uganda Securities Exchange",
+              "value": 1,
+              "real_value": 11
             },
             {
               "name": "Plus500",
-              "value": 2.4,
+              "value": 1,
+              "real_value": 10
+            },
+            {
+              "name": "ICR Inbursa",
+              "value": 1,
               "real_value": 10
             },
             {
               "name": "Commercial Bank of Ethiopia",
-              "value": 2.4,
+              "value": 1,
               "real_value": 10
             },
             {
               "name": "Fundaci\u00f3n Unicaja",
-              "value": 2.4,
+              "value": 1,
               "real_value": 10
             },
             {
-              "name": "investing.com",
-              "value": 2.3,
+              "name": "Astra International",
+              "value": 1,
               "real_value": 9
             },
             {
-              "name": "Astra International",
-              "value": 2.3,
+              "name": "investing.com",
+              "value": 1,
               "real_value": 9
             },
             {
               "name": "Cheyne Capital Management",
-              "value": 2.3,
+              "value": 1,
               "real_value": 9
             },
             {
               "name": "Guaranty Trust Holding Company",
-              "value": 2.3,
+              "value": 1,
               "real_value": 9
             },
             {
               "name": "First Bank of Nigeria",
-              "value": 2.3,
+              "value": 1,
               "real_value": 9
             },
             {
               "name": "Reinet Investments",
-              "value": 2.2,
+              "value": 1,
               "real_value": 8
             },
             {
               "name": "BIP Investment Partners",
-              "value": 2.2,
+              "value": 1,
               "real_value": 8
             },
             {
               "name": "Douala Stock Exchange",
-              "value": 2.2,
+              "value": 1,
               "real_value": 8
             },
             {
               "name": "Davivienda",
-              "value": 2.2,
+              "value": 1,
               "real_value": 8
             },
             {
+              "name": "FINCA International",
+              "value": 1,
+              "real_value": 7
+            },
+            {
               "name": "ForteBank",
-              "value": 2.08,
+              "value": 1,
               "real_value": 7
             },
             {
               "name": "VZ Holding",
-              "value": 2.08,
+              "value": 1,
               "real_value": 7
             },
             {
               "name": "BC Card",
-              "value": 2.08,
+              "value": 1,
               "real_value": 7
             },
             {
               "name": "Bourse Regionale Des Valeurs Mobilieres",
-              "value": 2.08,
-              "real_value": 7
-            },
-            {
-              "name": "FINCA International",
-              "value": 2.08,
+              "value": 1,
               "real_value": 7
             },
             {
               "name": "Diamond Bank",
-              "value": 2.08,
+              "value": 1,
               "real_value": 7
             },
             {
               "name": "China CITIC Bank International",
-              "value": 2.08,
+              "value": 1,
               "real_value": 7
             },
             {
               "name": "United Bank",
-              "value": 1.95,
-              "real_value": 6
-            },
-            {
-              "name": "Alawwal Bank",
-              "value": 1.95,
-              "real_value": 6
-            },
-            {
-              "name": "Development Bank of Southern Africa",
-              "value": 1.95,
-              "real_value": 6
-            },
-            {
-              "name": "Procredit Group",
-              "value": 1.95,
-              "real_value": 6
-            },
-            {
-              "name": "Woori Financial Group",
-              "value": 1.95,
+              "value": 1,
               "real_value": 6
             },
             {
               "name": "Lending Club",
-              "value": 1.95,
+              "value": 1,
+              "real_value": 6
+            },
+            {
+              "name": "Alawwal Bank",
+              "value": 1,
+              "real_value": 6
+            },
+            {
+              "name": "Development Bank of Southern Africa",
+              "value": 1,
+              "real_value": 6
+            },
+            {
+              "name": "Procredit Group",
+              "value": 1,
+              "real_value": 6
+            },
+            {
+              "name": "Woori Financial Group",
+              "value": 1,
               "real_value": 6
             },
             {
               "name": "Varengold Wertpapierhandelsbank",
-              "value": 1.95,
+              "value": 1,
               "real_value": 6
             },
             {
               "name": "Development Bank of Japan",
-              "value": 1.95,
+              "value": 1,
               "real_value": 6
             },
             {
               "name": "Africa Finance Corporation",
-              "value": 1.95,
+              "value": 1,
               "real_value": 6
             },
             {
-              "name": "Webster Bank",
-              "value": 1.79,
-              "real_value": 5
-            },
-            {
-              "name": "Stifel",
-              "value": 1.79,
-              "real_value": 5
-            },
-            {
               "name": "Bank of Hawaii",
-              "value": 1.79,
+              "value": 1,
               "real_value": 5
             },
             {
               "name": "BBVA Peru",
-              "value": 1.79,
+              "value": 1,
               "real_value": 5
             },
             {
               "name": "Rodovid Bank",
-              "value": 1.79,
+              "value": 1,
               "real_value": 5
             },
             {
               "name": "KBC Bank Ireland",
-              "value": 1.79,
+              "value": 1,
               "real_value": 5
             },
             {
               "name": "Galt & Taggart",
-              "value": 1.79,
+              "value": 1,
               "real_value": 5
             },
             {
-              "name": "Standard Chartered Korea",
-              "value": 1.79,
+              "name": "Webster Bank",
+              "value": 1,
               "real_value": 5
             },
             {
-              "name": "Libyan Foreign Bank",
-              "value": 1.79,
+              "name": "Stifel",
+              "value": 1,
               "real_value": 5
             },
             {
               "name": "Old National Bank",
-              "value": 1.79,
+              "value": 1,
               "real_value": 5
             },
             {
               "name": "Nuveen Investments",
-              "value": 1.79,
+              "value": 1,
               "real_value": 5
             },
             {
               "name": "East African Development Bank",
-              "value": 1.79,
+              "value": 1,
               "real_value": 5
             },
             {
-              "name": "Bank Islam Brunei Darussalam",
-              "value": 1.79,
+              "name": "Standard Chartered Korea",
+              "value": 1,
+              "real_value": 5
+            },
+            {
+              "name": "Libyan Foreign Bank",
+              "value": 1,
+              "real_value": 5
+            },
+            {
+              "name": "\u0130lbank",
+              "value": 1,
               "real_value": 5
             }
           ]
@@ -844,72 +844,72 @@
           "children": [
             {
               "name": "Dianrong",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "Credit Karma",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "SmartAsset",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "CardRatings.com",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "LendKey",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "MoneyTips",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Harmoney",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Wellesley",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Qontis",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Blippy",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "LendingRobot",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Mydollarbills",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             },
             {
               "name": "Services financiers Lacasse",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             },
             {
               "name": "Kinridge Financial",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             }
           ]
@@ -919,7 +919,7 @@
           "children": [
             {
               "name": "Alameda Research",
-              "value": 1.39,
+              "value": 1,
               "real_value": 3
             }
           ]
@@ -930,291 +930,91 @@
       "name": "Automotive",
       "children": [
         {
-          "name": "Automotive Leaders",
-          "children": [
-            {
-              "name": "Toyota",
-              "value": 5.01,
-              "real_value": 149
-            },
-            {
-              "name": "Volkswagen",
-              "value": 4.8,
-              "real_value": 120
-            },
-            {
-              "name": "Audi AG",
-              "value": 4.74,
-              "real_value": 114
-            },
-            {
-              "name": "Renault",
-              "value": 4.69,
-              "real_value": 108
-            },
-            {
-              "name": "Honda",
-              "value": 4.67,
-              "real_value": 106
-            },
-            {
-              "name": "Tesla, Inc.",
-              "value": 4.67,
-              "real_value": 106
-            },
-            {
-              "name": "Ferrari",
-              "value": 4.6,
-              "real_value": 98
-            },
-            {
-              "name": "Porsche",
-              "value": 4.51,
-              "real_value": 90
-            },
-            {
-              "name": "Nissan",
-              "value": 4.51,
-              "real_value": 90
-            },
-            {
-              "name": "General Motors",
-              "value": 4.5,
-              "real_value": 89
-            },
-            {
-              "name": "Xiaomi",
-              "value": 4.48,
-              "real_value": 87
-            },
-            {
-              "name": "Opel",
-              "value": 4.48,
-              "real_value": 87
-            },
-            {
-              "name": "Fiat",
-              "value": 4.47,
-              "real_value": 86
-            },
-            {
-              "name": "Chevrolet",
-              "value": 4.45,
-              "real_value": 85
-            },
-            {
-              "name": "Lamborghini",
-              "value": 4.43,
-              "real_value": 83
-            },
-            {
-              "name": "Suzuki Motor Corporation",
-              "value": 4.41,
-              "real_value": 81
-            },
-            {
-              "name": "Mazda",
-              "value": 4.41,
-              "real_value": 81
-            },
-            {
-              "name": "\u0160koda Auto",
-              "value": 4.38,
-              "real_value": 79
-            },
-            {
-              "name": "Kia",
-              "value": 4.36,
-              "real_value": 77
-            },
-            {
-              "name": "Alfa Romeo",
-              "value": 4.34,
-              "real_value": 76
-            },
-            {
-              "name": "Citro\u00ebn",
-              "value": 4.34,
-              "real_value": 76
-            },
-            {
-              "name": "Mercedes-Benz Group",
-              "value": 4.32,
-              "real_value": 74
-            },
-            {
-              "name": "Hyundai Motor Company",
-              "value": 4.3,
-              "real_value": 73
-            },
-            {
-              "name": "AB Volvo",
-              "value": 4.28,
-              "real_value": 71
-            },
-            {
-              "name": "Togg",
-              "value": 4.28,
-              "real_value": 71
-            },
-            {
-              "name": "General Electric",
-              "value": 4.26,
-              "real_value": 70
-            },
-            {
-              "name": "Bugatti Automobiles",
-              "value": 4.26,
-              "real_value": 70
-            },
-            {
-              "name": "Jaguar Cars",
-              "value": 4.25,
-              "real_value": 69
-            },
-            {
-              "name": "Volkswagen Group",
-              "value": 4.23,
-              "real_value": 68
-            },
-            {
-              "name": "Tata Motors Ltd",
-              "value": 4.23,
-              "real_value": 68
-            },
-            {
-              "name": "Jeep",
-              "value": 4.22,
-              "real_value": 67
-            },
-            {
-              "name": "Aston Martin Lagonda",
-              "value": 4.22,
-              "real_value": 67
-            },
-            {
-              "name": "Cadillac",
-              "value": 4.2,
-              "real_value": 66
-            },
-            {
-              "name": "Land Rover",
-              "value": 4.17,
-              "real_value": 64
-            },
-            {
-              "name": "Stellantis North America",
-              "value": 4.16,
-              "real_value": 63
-            },
-            {
-              "name": "Rolls-Royce Motor Cars",
-              "value": 4.13,
-              "real_value": 61
-            },
-            {
-              "name": "Yamaha Motor Company",
-              "value": 4.11,
-              "real_value": 60
-            },
-            {
-              "name": "Maserati",
-              "value": 4.11,
-              "real_value": 60
-            },
-            {
-              "name": "Michelin",
-              "value": 4.11,
-              "real_value": 60
-            }
-          ]
-        },
-        {
           "name": "automotive aftermarket",
           "children": [
             {
               "name": "Schaeffler Group",
-              "value": 2.89,
+              "value": 1,
               "real_value": 17
             },
             {
               "name": "Momo",
-              "value": 2.64,
+              "value": 1,
               "real_value": 13
             },
             {
               "name": "Holley Performance Products",
-              "value": 1.79,
+              "value": 1,
               "real_value": 5
             },
             {
               "name": "Ziebart",
-              "value": 1.39,
+              "value": 1,
               "real_value": 3
             },
             {
               "name": "ATR",
-              "value": 1.39,
+              "value": 1,
               "real_value": 3
             },
             {
               "name": "Racing Boy",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "Gulf States Toyota Distributors",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "Summit Racing Equipment",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "Edelbrock",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "CJ Pony Parts",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "VIP Tires and Service",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Rusty Jones",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "ProCharger",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Mitchell 1",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Competition Cams",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "ProSeal Ceramic",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             },
             {
               "name": "CarParts.com",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             }
           ]
@@ -1224,322 +1024,322 @@
           "children": [
             {
               "name": "Robert Bosch",
-              "value": 4.19,
+              "value": 1,
               "real_value": 65
             },
             {
               "name": "Hella",
-              "value": 2.89,
+              "value": 1,
               "real_value": 17
             },
             {
               "name": "MoPar",
-              "value": 2.89,
+              "value": 1,
               "real_value": 17
             },
             {
               "name": "Autoliv",
-              "value": 2.83,
+              "value": 1,
               "real_value": 16
             },
             {
               "name": "Lear Corporation",
-              "value": 2.77,
+              "value": 1,
               "real_value": 15
             },
             {
               "name": "Webasto SE",
-              "value": 2.77,
+              "value": 1,
               "real_value": 15
             },
             {
               "name": "OPmobility",
-              "value": 2.64,
+              "value": 1,
               "real_value": 13
             },
             {
               "name": "Calsonic Kansei",
-              "value": 2.56,
+              "value": 1,
               "real_value": 12
             },
             {
               "name": "ZF Sachs",
-              "value": 2.4,
+              "value": 1,
               "real_value": 10
             },
             {
               "name": "Nissin Kogyo Co., Ltd.",
-              "value": 2.3,
+              "value": 1,
               "real_value": 9
             },
             {
               "name": "Toyota Boshoku",
-              "value": 2.2,
+              "value": 1,
               "real_value": 8
             },
             {
               "name": "Showa Corporation",
-              "value": 2.2,
+              "value": 1,
               "real_value": 8
             },
             {
               "name": "Visteon",
-              "value": 2.2,
+              "value": 1,
               "real_value": 8
             },
             {
               "name": "ACDelco",
-              "value": 2.2,
+              "value": 1,
               "real_value": 8
             },
             {
               "name": "Benteler International",
-              "value": 2.08,
+              "value": 1,
               "real_value": 7
             },
             {
               "name": "Ferodo",
-              "value": 2.08,
+              "value": 1,
               "real_value": 7
             },
             {
               "name": "Gates Corporation",
-              "value": 1.95,
+              "value": 1,
               "real_value": 6
             },
             {
               "name": "Koni B. V.",
-              "value": 1.95,
+              "value": 1,
               "real_value": 6
             },
             {
               "name": "WABCO Vehicle Control Systems",
-              "value": 1.95,
+              "value": 1,
               "real_value": 6
             },
             {
               "name": "Federal-Mogul",
-              "value": 1.95,
+              "value": 1,
               "real_value": 6
             },
             {
               "name": "Harman Becker Automotive Systems",
-              "value": 1.79,
+              "value": 1,
               "real_value": 5
             },
             {
               "name": "Federal Signal Corporation",
-              "value": 1.79,
+              "value": 1,
               "real_value": 5
             },
             {
               "name": "Marelli Automotive Lighting",
-              "value": 1.79,
+              "value": 1,
               "real_value": 5
             },
             {
               "name": "Behr GmbH & Co. KG",
-              "value": 1.79,
+              "value": 1,
               "real_value": 5
             },
             {
               "name": "Opel Wien",
-              "value": 1.61,
+              "value": 1,
               "real_value": 4
             },
             {
               "name": "Witte Automotive",
-              "value": 1.61,
+              "value": 1,
               "real_value": 4
             },
             {
               "name": "Benecke-Kaliko",
-              "value": 1.61,
+              "value": 1,
               "real_value": 4
             },
             {
               "name": "Nissan Motor Australia",
-              "value": 1.61,
+              "value": 1,
               "real_value": 4
             },
             {
               "name": "Soci\u00e9t\u00e9 du carburateur Z\u00e9nith",
-              "value": 1.39,
+              "value": 1,
               "real_value": 3
             },
             {
               "name": "Kirchhoff Automotive",
-              "value": 1.39,
+              "value": 1,
               "real_value": 3
             },
             {
               "name": "Isringhausen",
-              "value": 1.39,
+              "value": 1,
               "real_value": 3
             },
             {
               "name": "Huf H\u00fclsbeck & F\u00fcrst",
-              "value": 1.39,
+              "value": 1,
               "real_value": 3
             },
             {
               "name": "ContiTech",
-              "value": 1.39,
+              "value": 1,
               "real_value": 3
             },
             {
               "name": "Uniwheels Group",
-              "value": 1.39,
+              "value": 1,
               "real_value": 3
             },
             {
               "name": "Thomas Magnete",
-              "value": 1.39,
+              "value": 1,
               "real_value": 3
             },
             {
               "name": "Stabilus SE",
-              "value": 1.39,
+              "value": 1,
               "real_value": 3
             },
             {
               "name": "GRAMMER AG",
-              "value": 1.39,
+              "value": 1,
               "real_value": 3
             },
             {
               "name": "FTE automotive",
-              "value": 1.39,
+              "value": 1,
               "real_value": 3
             },
             {
               "name": "Progress-Werk Oberkirch AG",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "Maxion Wheels",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "BIA Kunststoff- und Galvanotechnik",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "Purolator Filters",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "Aunde",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "\u010cGS Holding",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "Friedrich Boysen",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "PIAA Corporation",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "Miba (Austria)",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "CTS Fahrzeug-Dachsysteme",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "Ixetic",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "Hirschvogel Automotive Group",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "Handtmann",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "First Brands Group",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "Honsel",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "Strutmasters",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "AGM Durmont Austria GmbH",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "ETO-Gruppe",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Robert Bosch Battery Systems",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Zenith Carburetor Company",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "VOIT Automative",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Sommer-Allibert",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Winkelmann-Gruppe",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "W.E.T. Automotive Systems",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Titgemeyer",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "S\u00fcddeutsche Bremsen-AG",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             }
           ]
@@ -1554,322 +1354,322 @@
           "children": [
             {
               "name": "Warner Bros.",
-              "value": 4.55,
+              "value": 1,
               "real_value": 94
             },
             {
               "name": "Sony Pictures",
-              "value": 4.04,
+              "value": 1,
               "real_value": 56
             },
             {
               "name": "Marvel Entertainment",
-              "value": 3.71,
+              "value": 1,
               "real_value": 40
             },
             {
               "name": "Pledis Entertainment",
-              "value": 3.22,
+              "value": 1,
               "real_value": 24
             },
             {
               "name": "CJ ENM",
-              "value": 3.18,
+              "value": 1,
               "real_value": 23
             },
             {
               "name": "AMC Theatres",
-              "value": 3.04,
+              "value": 1,
               "real_value": 20
             },
             {
               "name": "Madman Entertainment",
-              "value": 3.0,
+              "value": 1,
               "real_value": 19
             },
             {
               "name": "Ticketmaster",
-              "value": 2.94,
+              "value": 1,
               "real_value": 18
             },
             {
               "name": "Lionsgate Canada",
-              "value": 2.94,
+              "value": 1,
               "real_value": 18
             },
             {
               "name": "Electronic Industries Alliance",
-              "value": 2.89,
+              "value": 1,
               "real_value": 17
             },
             {
               "name": "Allspark",
-              "value": 2.83,
+              "value": 1,
               "real_value": 16
             },
             {
               "name": "DC Entertainment",
-              "value": 2.77,
+              "value": 1,
               "real_value": 15
             },
             {
               "name": "Kakao Entertainment",
-              "value": 2.77,
+              "value": 1,
               "real_value": 15
             },
             {
               "name": "Fontainebleau Las Vegas",
-              "value": 2.71,
+              "value": 1,
               "real_value": 14
             },
             {
               "name": "Pop Mart",
-              "value": 2.71,
+              "value": 1,
               "real_value": 14
             },
             {
               "name": "Disney D23",
-              "value": 2.64,
+              "value": 1,
               "real_value": 13
             },
             {
               "name": "TOP Media",
-              "value": 2.56,
+              "value": 1,
               "real_value": 12
             },
             {
               "name": "Merlin Entertainments",
-              "value": 2.56,
+              "value": 1,
               "real_value": 12
             },
             {
               "name": "Overbrook Entertainment",
-              "value": 2.56,
+              "value": 1,
               "real_value": 12
             },
             {
               "name": "Caravan Pictures",
-              "value": 2.56,
+              "value": 1,
               "real_value": 12
             },
             {
               "name": "Ragdoll Productions",
-              "value": 2.48,
+              "value": 1,
               "real_value": 11
             },
             {
               "name": "Disney Branded Television",
-              "value": 2.48,
+              "value": 1,
               "real_value": 11
             },
             {
               "name": "United Plankton Pictures",
-              "value": 2.48,
+              "value": 1,
               "real_value": 11
             },
             {
               "name": "C9 Entertainment",
-              "value": 2.48,
+              "value": 1,
               "real_value": 11
             },
             {
               "name": "Picturehouse",
-              "value": 2.4,
+              "value": 1,
               "real_value": 10
             },
             {
               "name": "Rajshri Productions",
-              "value": 2.4,
+              "value": 1,
               "real_value": 10
             },
             {
               "name": "Fontainebleau Miami Beach",
-              "value": 2.4,
+              "value": 1,
               "real_value": 10
             },
             {
               "name": "Gary Sanchez Productions",
-              "value": 2.3,
+              "value": 1,
               "real_value": 9
             },
             {
               "name": "Lorimar Television",
-              "value": 2.3,
+              "value": 1,
               "real_value": 9
             },
             {
               "name": "The Muppets Studio",
-              "value": 2.3,
+              "value": 1,
               "real_value": 9
             },
             {
               "name": "NH Media",
-              "value": 2.2,
+              "value": 1,
               "real_value": 8
             },
             {
               "name": "Anonymous Content",
-              "value": 2.2,
+              "value": 1,
               "real_value": 8
             },
             {
               "name": "Davis Entertainment",
-              "value": 2.2,
+              "value": 1,
               "real_value": 8
             },
             {
               "name": "Outerbanks Entertainment",
-              "value": 2.2,
+              "value": 1,
               "real_value": 8
             },
             {
               "name": "Big Finish Productions",
-              "value": 2.2,
+              "value": 1,
               "real_value": 8
             },
             {
               "name": "Shanghai Animation Film Studio",
-              "value": 2.2,
+              "value": 1,
               "real_value": 8
             },
             {
               "name": "Aerodium",
-              "value": 2.2,
+              "value": 1,
               "real_value": 8
             },
             {
               "name": "Cinema City International",
-              "value": 2.2,
+              "value": 1,
               "real_value": 8
             },
             {
               "name": "Perfect World Pictures",
-              "value": 2.2,
+              "value": 1,
               "real_value": 8
             },
             {
               "name": "Across Entertainment",
-              "value": 2.08,
+              "value": 1,
               "real_value": 7
             },
             {
               "name": "Dark Horse Entertainment",
-              "value": 2.08,
+              "value": 1,
               "real_value": 7
             },
             {
               "name": "Eros International",
-              "value": 2.08,
+              "value": 1,
               "real_value": 7
             },
             {
               "name": "World of Wonder",
-              "value": 2.08,
+              "value": 1,
               "real_value": 7
             },
             {
               "name": "The Yogscast",
-              "value": 2.08,
+              "value": 1,
               "real_value": 7
             },
             {
               "name": "PVR Cinemas",
-              "value": 2.08,
+              "value": 1,
               "real_value": 7
             },
             {
               "name": "Steeltown Records",
-              "value": 2.08,
+              "value": 1,
               "real_value": 7
             },
             {
               "name": "Crackle",
-              "value": 2.08,
+              "value": 1,
               "real_value": 7
             },
             {
               "name": "MoviePass",
-              "value": 2.08,
+              "value": 1,
               "real_value": 7
             },
             {
               "name": "Raaj Kamal Films International",
-              "value": 2.08,
+              "value": 1,
               "real_value": 7
             },
             {
               "name": "Suresh Productions",
-              "value": 2.08,
+              "value": 1,
               "real_value": 7
             },
             {
               "name": "Banana Culture",
-              "value": 1.95,
+              "value": 1,
               "real_value": 6
             },
             {
               "name": "Rising Production",
-              "value": 1.95,
+              "value": 1,
               "real_value": 6
             },
             {
               "name": "Studio N",
-              "value": 1.95,
-              "real_value": 6
-            },
-            {
-              "name": "Chorokbaem Media",
-              "value": 1.95,
+              "value": 1,
               "real_value": 6
             },
             {
               "name": "Silvercup Studios",
-              "value": 1.95,
+              "value": 1,
+              "real_value": 6
+            },
+            {
+              "name": "Chorokbaem Media",
+              "value": 1,
               "real_value": 6
             },
             {
               "name": "The Tussauds Group",
-              "value": 1.95,
+              "value": 1,
               "real_value": 6
             },
             {
               "name": "Amitabh Bachchan Corporation",
-              "value": 1.95,
+              "value": 1,
               "real_value": 6
             },
             {
               "name": "Studio Santa Claus Entertainment",
-              "value": 1.95,
+              "value": 1,
               "real_value": 6
             },
             {
               "name": "Paws, Inc.",
-              "value": 1.95,
+              "value": 1,
               "real_value": 6
             },
             {
               "name": "MarVista Entertainment",
-              "value": 1.95,
+              "value": 1,
               "real_value": 6
             },
             {
               "name": "AGS Entertainment",
-              "value": 1.95,
+              "value": 1,
               "real_value": 6
             },
             {
               "name": "Shout! Factory",
-              "value": 1.79,
+              "value": 1,
               "real_value": 5
             },
             {
               "name": "Catch Wrestling Association",
-              "value": 1.79,
+              "value": 1,
               "real_value": 5
             },
             {
-              "name": "Maximum Effort",
-              "value": 1.79,
+              "name": "ESCI",
+              "value": 1,
               "real_value": 5
             }
           ]
@@ -1879,392 +1679,392 @@
           "children": [
             {
               "name": "SM Entertainment",
-              "value": 3.85,
+              "value": 1,
               "real_value": 46
             },
             {
               "name": "JYP Entertainment",
-              "value": 3.69,
+              "value": 1,
               "real_value": 39
             },
             {
               "name": "Bertelsmann Music Group",
-              "value": 3.26,
+              "value": 1,
               "real_value": 25
             },
             {
               "name": "Cube Entertainment",
-              "value": 3.22,
+              "value": 1,
               "real_value": 24
             },
             {
               "name": "DSP Media",
-              "value": 3.09,
+              "value": 1,
               "real_value": 21
             },
             {
               "name": "Behringer",
-              "value": 3.0,
+              "value": 1,
               "real_value": 19
             },
             {
               "name": "Yuehua Entertainment",
-              "value": 2.89,
+              "value": 1,
               "real_value": 17
             },
             {
               "name": "Monitor Latino",
-              "value": 2.83,
+              "value": 1,
               "real_value": 16
             },
             {
               "name": "Native Instruments",
-              "value": 2.83,
+              "value": 1,
               "real_value": 16
             },
             {
               "name": "DiMarzio",
-              "value": 2.3,
+              "value": 1,
               "real_value": 9
             },
             {
               "name": "National Conservatory of Athens",
-              "value": 2.3,
+              "value": 1,
               "real_value": 9
             },
             {
               "name": "TOBE",
-              "value": 2.08,
+              "value": 1,
               "real_value": 7
             },
             {
               "name": "Payner",
-              "value": 1.95,
+              "value": 1,
               "real_value": 6
             },
             {
               "name": "Konnect Entertainment",
-              "value": 1.95,
+              "value": 1,
               "real_value": 6
             },
             {
               "name": "\u00c5kerman & Lund organ builders",
-              "value": 1.79,
+              "value": 1,
               "real_value": 5
             },
             {
               "name": "Metropolis Group",
-              "value": 1.79,
+              "value": 1,
               "real_value": 5
             },
             {
               "name": "Allen & Heath",
-              "value": 1.79,
+              "value": 1,
               "real_value": 5
             },
             {
               "name": "Odd Atelier",
-              "value": 1.79,
+              "value": 1,
               "real_value": 5
             },
             {
               "name": "Phonic Corporation",
-              "value": 1.61,
+              "value": 1,
               "real_value": 4
             },
             {
               "name": "Fontana Distribution",
-              "value": 1.61,
+              "value": 1,
               "real_value": 4
             },
             {
               "name": "The Ivors Academy",
-              "value": 1.61,
+              "value": 1,
               "real_value": 4
             },
             {
               "name": "Darkglass",
-              "value": 1.61,
+              "value": 1,
               "real_value": 4
             },
             {
               "name": "Soul Company",
-              "value": 1.39,
+              "value": 1,
               "real_value": 3
             },
             {
               "name": "Dreamusic",
-              "value": 1.39,
+              "value": 1,
               "real_value": 3
             },
             {
               "name": "Brinker International",
-              "value": 1.39,
+              "value": 1,
               "real_value": 3
             },
             {
               "name": "DMX",
-              "value": 1.39,
+              "value": 1,
               "real_value": 3
             },
             {
               "name": "S2 Entertainment",
-              "value": 1.39,
+              "value": 1,
               "real_value": 3
             },
             {
               "name": "ATTRAKT entertainment",
-              "value": 1.39,
+              "value": 1,
               "real_value": 3
             },
             {
               "name": "Odyssey Studios",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "Applied Media Technologies Corporation",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "Kumyoung",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "RedZone Entertainment",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "The Compo Company Ltd.",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "Extraphone",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "FC ENM",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "Next Big Sound",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "Ambasada Gavioli",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "WillCall",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Welsh Factor",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "We Are Hunted",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Sonic Past Music",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Reliable Source Music",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "PIAS UK Distribution",
-              "value": 0.69,
-              "real_value": 1
-            },
-            {
-              "name": "Lone Star Music",
-              "value": 0.69,
-              "real_value": 1
-            },
-            {
-              "name": "iVideosongs",
-              "value": 0.69,
-              "real_value": 1
-            },
-            {
-              "name": "Furtados Music",
-              "value": 0.69,
-              "real_value": 1
-            },
-            {
-              "name": "Fontana North",
-              "value": 0.69,
-              "real_value": 1
-            },
-            {
-              "name": "Electric Factory Concerts",
-              "value": 0.69,
-              "real_value": 1
-            },
-            {
-              "name": "Eel Pie Publishing",
-              "value": 0.69,
-              "real_value": 1
-            },
-            {
-              "name": "Delhi Music Academy",
-              "value": 0.69,
-              "real_value": 1
-            },
-            {
-              "name": "College Battle of the Bands",
-              "value": 0.69,
-              "real_value": 1
-            },
-            {
-              "name": "Chandarana Records",
-              "value": 0.69,
-              "real_value": 1
-            },
-            {
-              "name": "A Side Productions",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "D&E Entretenimento",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Madhura Audio",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Muzik247 Tulu",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Innerstate Records",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Dustpan Recordings",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Watunes",
-              "value": 0.69,
+              "value": 1,
+              "real_value": 1
+            },
+            {
+              "name": "Lone Star Music",
+              "value": 1,
+              "real_value": 1
+            },
+            {
+              "name": "iVideosongs",
+              "value": 1,
+              "real_value": 1
+            },
+            {
+              "name": "Furtados Music",
+              "value": 1,
+              "real_value": 1
+            },
+            {
+              "name": "Fontana North",
+              "value": 1,
+              "real_value": 1
+            },
+            {
+              "name": "Electric Factory Concerts",
+              "value": 1,
+              "real_value": 1
+            },
+            {
+              "name": "Eel Pie Publishing",
+              "value": 1,
+              "real_value": 1
+            },
+            {
+              "name": "Delhi Music Academy",
+              "value": 1,
+              "real_value": 1
+            },
+            {
+              "name": "College Battle of the Bands",
+              "value": 1,
+              "real_value": 1
+            },
+            {
+              "name": "Chandarana Records",
+              "value": 1,
+              "real_value": 1
+            },
+            {
+              "name": "A Side Productions",
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Vindobona-Record",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "HYBE UMG",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Blissoo",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "LLOUD",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "SoBe Entertainment",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Juni Records",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "C\u00e1t Ti\u00ean Sa",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Hope Music Group",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Songbroker",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             },
             {
               "name": "Burvan Music Corp.",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             },
             {
               "name": "Vazkez Music",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             },
             {
               "name": "Lavand Sounds",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             },
             {
               "name": "Macklam Feldman Management",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             },
             {
               "name": "Comme C'est Beau - Artist Management",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             },
             {
               "name": "iDentity Corporation Worldwide",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             },
             {
               "name": "Tunesea Entertainment",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             },
             {
               "name": "Intermusica",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             },
             {
               "name": "Zatil group of company, Akure, Ondo state",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             },
             {
               "name": "David Asare",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             }
           ]
@@ -2274,237 +2074,237 @@
           "children": [
             {
               "name": "WWE",
-              "value": 4.48,
+              "value": 1,
               "real_value": 87
             },
             {
               "name": "Total Nonstop Action Wrestling",
-              "value": 3.78,
+              "value": 1,
               "real_value": 43
             },
             {
               "name": "All Elite Wrestling",
-              "value": 3.58,
+              "value": 1,
               "real_value": 35
             },
             {
               "name": "World Championship Wrestling",
-              "value": 3.47,
+              "value": 1,
               "real_value": 31
             },
             {
               "name": "Extreme Championship Wrestling",
-              "value": 3.47,
+              "value": 1,
               "real_value": 31
             },
             {
               "name": "Ring of Honor",
-              "value": 3.37,
+              "value": 1,
               "real_value": 28
             },
             {
               "name": "New Japan Pro-Wrestling",
-              "value": 3.33,
+              "value": 1,
               "real_value": 27
             },
             {
               "name": "National Wrestling Alliance",
-              "value": 3.14,
+              "value": 1,
               "real_value": 22
             },
             {
               "name": "Combat Zone Wrestling",
-              "value": 2.94,
+              "value": 1,
               "real_value": 18
             },
             {
               "name": "Ohio Valley Wrestling",
-              "value": 2.94,
+              "value": 1,
               "real_value": 18
             },
             {
               "name": "Global Force Wrestling",
-              "value": 2.83,
+              "value": 1,
               "real_value": 16
             },
             {
               "name": "American Wrestling Association",
-              "value": 2.71,
+              "value": 1,
               "real_value": 14
             },
             {
               "name": "Pro Wrestling Noah",
-              "value": 2.64,
+              "value": 1,
               "real_value": 13
             },
             {
               "name": "Major League Wrestling",
-              "value": 2.48,
+              "value": 1,
               "real_value": 11
             },
             {
               "name": "World Wrestling Council",
-              "value": 2.48,
+              "value": 1,
               "real_value": 11
             },
             {
               "name": "Jim Crockett Promotions",
-              "value": 2.48,
+              "value": 1,
               "real_value": 11
             },
             {
               "name": "Deep South Wrestling",
-              "value": 2.48,
+              "value": 1,
               "real_value": 11
             },
             {
               "name": "Evolve",
-              "value": 2.4,
+              "value": 1,
               "real_value": 10
             },
             {
               "name": "Shimmer Women Athletes",
-              "value": 2.3,
+              "value": 1,
               "real_value": 9
             },
             {
               "name": "Big Japan Pro Wrestling",
-              "value": 2.2,
+              "value": 1,
               "real_value": 8
             },
             {
               "name": "Westside Xtreme Wrestling",
-              "value": 2.2,
+              "value": 1,
               "real_value": 8
             },
             {
               "name": "Dragon Gate",
-              "value": 2.2,
+              "value": 1,
               "real_value": 8
             },
             {
               "name": "Pro Wrestling Zero1",
-              "value": 2.2,
+              "value": 1,
               "real_value": 8
             },
             {
               "name": "Wrestle-1",
-              "value": 2.08,
+              "value": 1,
               "real_value": 7
             },
             {
               "name": "All Japan Women's Pro-Wrestling",
-              "value": 2.08,
+              "value": 1,
               "real_value": 7
             },
             {
               "name": "Capitol Wrestling Corporation",
-              "value": 2.08,
+              "value": 1,
               "real_value": 7
             },
             {
               "name": "World Wrestling All-Stars",
-              "value": 2.08,
+              "value": 1,
               "real_value": 7
             },
             {
               "name": "Continental Wrestling Association",
-              "value": 2.08,
+              "value": 1,
               "real_value": 7
             },
             {
               "name": "House of Hardcore",
-              "value": 1.95,
+              "value": 1,
               "real_value": 6
             },
             {
               "name": "Organization of Modern Extreme Grappling Arts",
-              "value": 1.95,
+              "value": 1,
               "real_value": 6
             },
             {
               "name": "Jersey All Pro Wrestling",
-              "value": 1.95,
+              "value": 1,
               "real_value": 6
             },
             {
               "name": "Dragon Gate USA",
-              "value": 1.95,
+              "value": 1,
               "real_value": 6
             },
             {
               "name": "Universal Wrestling Federation",
-              "value": 1.95,
+              "value": 1,
               "real_value": 6
             },
             {
               "name": "Pro-Wrestling: EVE",
-              "value": 1.61,
+              "value": 1,
               "real_value": 4
             },
             {
               "name": "Smash",
-              "value": 1.61,
+              "value": 1,
               "real_value": 4
             },
             {
               "name": "XWA",
-              "value": 1.61,
+              "value": 1,
               "real_value": 4
             },
             {
               "name": "Women Superstars Uncensored",
-              "value": 1.39,
+              "value": 1,
               "real_value": 3
             },
             {
               "name": "Preston City Wrestling",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "Maple Leaf Pro Wrestling",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "WWE Libraries",
-              "value": 1.1,
+              "value": 1,
               "real_value": 2
             },
             {
               "name": "Kebanting!",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Steel City Wrestling",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Northern Storm Wrestling",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "World Wrestling League",
-              "value": 0.69,
+              "value": 1,
               "real_value": 1
             },
             {
               "name": "Battleground Championship Wrestling",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             },
             {
               "name": "PpW Ewenement",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             },
             {
               "name": "Manhattan Wrestling Enterprises",
-              "value": 0.0,
+              "value": 1,
               "real_value": 0
             }
           ]
@@ -2514,22 +2314,22 @@
           "children": [
             {
               "name": "Sony Interactive Entertainment",
-              "value": 3.95,
+              "value": 1,
               "real_value": 51
             },
             {
               "name": "Lionhead Studios",
-              "value": 3.09,
+              "value": 1,
               "real_value": 21
             },
             {
               "name": "Lost Toys",
-              "value": 1.39,
+              "value": 1,
               "real_value": 3
             },
             {
               "name": "FunPlus",
-              "value": 1.39,
+              "value": 1,
               "real_value": 3
             }
           ]
