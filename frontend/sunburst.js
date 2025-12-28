@@ -14,13 +14,16 @@
     const CONFIG = {
         dataUrl: '../backend/sunburst_data.json',
         width: 928,
-        rankWindowSize: 10,  // How many entities to show at a time per category
+        rankWindowSize: 10,
     };
 
     // State
     let fullData = null;
     let currentRankOffset = 0;
-    let maxEntityCount = 0;  // Track the maximum entities available
+    let maxEntityCount = 0;
+    let exploredNodes = new Set();  // Track explored categories
+    let allNodes = [];  // Flattened list of all nodes for random selection
+    let currentRoot = null;  // Current D3 hierarchy root
 
     const chartContainer = document.getElementById('sunburst-chart');
     const loadingEl = document.getElementById('loading');
@@ -140,6 +143,10 @@
             (hierarchy);
         
         root.each(d => d.current = d);
+        
+        // Store for random discovery
+        currentRoot = root;
+        allNodes = root.descendants();
 
         // Arc generator
         const arc = d3.arc()
@@ -392,5 +399,48 @@
         }
     });
 
-    document.addEventListener('DOMContentLoaded', loadData);
+    // Random Discovery - jump to an unexplored category
+    function randomDiscovery() {
+        if (!currentRoot || allNodes.length === 0) return;
+        
+        // Filter to unexplored nodes with children (categories, not leaves)
+        const unexplored = allNodes.filter(n => 
+            !exploredNodes.has(n.data.name) && 
+            n.children && 
+            n.children.length > 0
+        );
+        
+        if (unexplored.length === 0) {
+            alert('🎉 You have explored all categories!');
+            return;
+        }
+        
+        // Pick a random unexplored node
+        const randomNode = unexplored[Math.floor(Math.random() * unexplored.length)];
+        
+        // Simulate a click on it
+        const event = new MouseEvent('click');
+        randomNode.element?.dispatchEvent(event);
+        
+        // Mark as explored
+        exploredNodes.add(randomNode.data.name);
+        updateExplorationStats();
+    }
+    
+    function updateExplorationStats() {
+        const statsEl = document.getElementById('exploration-stats');
+        if (statsEl) {
+            statsEl.textContent = `Explored: ${exploredNodes.size} categories`;
+        }
+    }
+    
+    // Connect Random Discovery button
+    document.addEventListener('DOMContentLoaded', () => {
+        loadData();
+        
+        const randomBtn = document.getElementById('random-jump');
+        if (randomBtn) {
+            randomBtn.addEventListener('click', randomDiscovery);
+        }
+    });
 })();

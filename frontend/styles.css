@@ -144,6 +144,59 @@ a:hover {
     letter-spacing: 0.05em;
 }
 
+/* Discovery Controls */
+.discovery-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-lg);
+    margin-top: var(--spacing-md);
+}
+
+.discovery-btn {
+    background: var(--accent-gradient);
+    border: none;
+    color: white;
+    padding: var(--spacing-sm) var(--spacing-lg);
+    border-radius: 25px;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+}
+
+.discovery-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.6);
+}
+
+.discovery-btn:active {
+    transform: translateY(0);
+}
+
+.exploration-stats {
+    color: var(--text-muted);
+    font-size: var(--font-size-sm);
+    padding: var(--spacing-xs) var(--spacing-md);
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 20px;
+}
+
+/* Explored node indicator */
+.explored-node {
+    opacity: 0.5;
+}
+
+.expandable-indicator {
+    fill: var(--accent-primary) !important;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+}
+
 /* ========== Main Content ========== */
 .main-content {
     flex: 1;
