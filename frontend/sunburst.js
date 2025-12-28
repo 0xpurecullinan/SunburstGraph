@@ -177,13 +177,28 @@
             .style("cursor", "pointer")
             .on("click", clicked);
 
-        // Tooltips with rank info
+        // Tooltips with entity count and scroll info
         const format = d3.format(",d");
         path.append("title")
             .text(d => {
                 const ancestors = d.ancestors().map(d => d.data.name).reverse().join(" › ");
-                const rank = d.data.real_value !== undefined ? `\nPopularity: ${format(d.data.real_value)}` : '';
-                return `${ancestors}${rank}`;
+                const parts = [ancestors];
+                
+                // Entity: show popularity
+                if (d.data.real_value !== undefined) {
+                    parts.push(`Popularity: ${format(d.data.real_value)} sitelinks`);
+                }
+                
+                // Category: show entity count and scroll info
+                if (d.data.entity_count !== undefined) {
+                    const count = d.data.entity_count;
+                    parts.push(`📊 ${count} entities`);
+                    if (count > CONFIG.rankWindowSize) {
+                        parts.push(`⤵ Scrollable (Shift+Scroll to see more)`);
+                    }
+                }
+                
+                return parts.join('\n');
             });
 
         // Labels

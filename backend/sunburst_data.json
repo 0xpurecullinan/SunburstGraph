@@ -6,6 +6,7 @@
       "children": [
         {
           "name": "Technology Leaders",
+          "entity_count": 37,
           "children": [
             {
               "name": "Google",
@@ -196,6 +197,7 @@
         },
         {
           "name": "enterprise resource planning",
+          "entity_count": 4,
           "children": [
             {
               "name": "BatchMaster Software",
@@ -221,6 +223,7 @@
         },
         {
           "name": "information security",
+          "entity_count": 16,
           "children": [
             {
               "name": "Lockheed Martin",
@@ -306,6 +309,7 @@
         },
         {
           "name": "analytics",
+          "entity_count": 27,
           "children": [
             {
               "name": "Salesforce",
@@ -446,6 +450,7 @@
         },
         {
           "name": "business intelligence",
+          "entity_count": 22,
           "children": [
             {
               "name": "Stratfor",
@@ -559,13 +564,15 @@
             }
           ]
         }
-      ]
+      ],
+      "entity_count": 106
     },
     {
       "name": "Finance",
       "children": [
         {
           "name": "Finance Leaders",
+          "entity_count": 54,
           "children": [
             {
               "name": "Wise",
@@ -628,12 +635,12 @@
               "real_value": 11
             },
             {
-              "name": "Plus500",
+              "name": "ICR Inbursa",
               "value": 1,
               "real_value": 10
             },
             {
-              "name": "ICR Inbursa",
+              "name": "Plus500",
               "value": 1,
               "real_value": 10
             },
@@ -648,11 +655,6 @@
               "real_value": 10
             },
             {
-              "name": "Astra International",
-              "value": 1,
-              "real_value": 9
-            },
-            {
               "name": "investing.com",
               "value": 1,
               "real_value": 9
@@ -664,6 +666,11 @@
             },
             {
               "name": "Guaranty Trust Holding Company",
+              "value": 1,
+              "real_value": 9
+            },
+            {
+              "name": "Astra International",
               "value": 1,
               "real_value": 9
             },
@@ -693,11 +700,6 @@
               "real_value": 8
             },
             {
-              "name": "FINCA International",
-              "value": 1,
-              "real_value": 7
-            },
-            {
               "name": "ForteBank",
               "value": 1,
               "real_value": 7
@@ -714,6 +716,11 @@
             },
             {
               "name": "Bourse Regionale Des Valeurs Mobilieres",
+              "value": 1,
+              "real_value": 7
+            },
+            {
+              "name": "FINCA International",
               "value": 1,
               "real_value": 7
             },
@@ -773,31 +780,6 @@
               "real_value": 6
             },
             {
-              "name": "Bank of Hawaii",
-              "value": 1,
-              "real_value": 5
-            },
-            {
-              "name": "BBVA Peru",
-              "value": 1,
-              "real_value": 5
-            },
-            {
-              "name": "Rodovid Bank",
-              "value": 1,
-              "real_value": 5
-            },
-            {
-              "name": "KBC Bank Ireland",
-              "value": 1,
-              "real_value": 5
-            },
-            {
-              "name": "Galt & Taggart",
-              "value": 1,
-              "real_value": 5
-            },
-            {
               "name": "Webster Bank",
               "value": 1,
               "real_value": 5
@@ -833,6 +815,31 @@
               "real_value": 5
             },
             {
+              "name": "Bank of Hawaii",
+              "value": 1,
+              "real_value": 5
+            },
+            {
+              "name": "BBVA Peru",
+              "value": 1,
+              "real_value": 5
+            },
+            {
+              "name": "Rodovid Bank",
+              "value": 1,
+              "real_value": 5
+            },
+            {
+              "name": "KBC Bank Ireland",
+              "value": 1,
+              "real_value": 5
+            },
+            {
+              "name": "Galt & Taggart",
+              "value": 1,
+              "real_value": 5
+            },
+            {
               "name": "\u0130lbank",
               "value": 1,
               "real_value": 5
@@ -841,6 +848,7 @@
         },
         {
           "name": "personal finance",
+          "entity_count": 14,
           "children": [
             {
               "name": "Dianrong",
@@ -916,6 +924,7 @@
         },
         {
           "name": "mathematical finance",
+          "entity_count": 1,
           "children": [
             {
               "name": "Alameda Research",
@@ -924,13 +933,15 @@
             }
           ]
         }
-      ]
+      ],
+      "entity_count": 69
     },
     {
       "name": "Automotive",
       "children": [
         {
           "name": "automotive aftermarket",
+          "entity_count": 17,
           "children": [
             {
               "name": "Schaeffler Group",
@@ -1021,6 +1032,7 @@
         },
         {
           "name": "automotive supplier",
+          "entity_count": 64,
           "children": [
             {
               "name": "Robert Bosch",
@@ -1344,13 +1356,15 @@
             }
           ]
         }
-      ]
+      ],
+      "entity_count": 81
     },
     {
       "name": "Entertainment",
       "children": [
         {
           "name": "Entertainment Leaders",
+          "entity_count": 64,
           "children": [
             {
               "name": "Warner Bros.",
@@ -1618,12 +1632,12 @@
               "real_value": 6
             },
             {
-              "name": "Silvercup Studios",
+              "name": "Chorokbaem Media",
               "value": 1,
               "real_value": 6
             },
             {
-              "name": "Chorokbaem Media",
+              "name": "Silvercup Studios",
               "value": 1,
               "real_value": 6
             },
@@ -1676,6 +1690,7 @@
         },
         {
           "name": "music",
+          "entity_count": 78,
           "children": [
             {
               "name": "SM Entertainment",
@@ -2071,6 +2086,7 @@
         },
         {
           "name": "professional wrestling",
+          "entity_count": 47,
           "children": [
             {
               "name": "WWE",
@@ -2311,6 +2327,7 @@
         },
         {
           "name": "interactive entertainment",
+          "entity_count": 4,
           "children": [
             {
               "name": "Sony Interactive Entertainment",
@@ -2334,7 +2351,8 @@
             }
           ]
         }
-      ]
+      ],
+      "entity_count": 193
     }
   ]
 }

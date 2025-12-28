@@ -190,9 +190,10 @@ def build_industry_tree() -> dict:
         companies = get_companies_by_industry(industry_qid, industry_name)
         
         if companies:
-            # Add companies directly under industry
+            # Add companies directly under industry with count
             direct_node = {
                 "name": f"{industry_name} Leaders",
+                "entity_count": len(companies),  # Add count
                 "children": companies
             }
             industry_node["children"].append(direct_node)
@@ -205,11 +206,17 @@ def build_industry_tree() -> dict:
             if sub_companies:
                 sub_node = {
                     "name": subclass["label"],
+                    "entity_count": len(sub_companies),  # Add count
                     "children": sub_companies
                 }
                 industry_node["children"].append(sub_node)
         
         if industry_node["children"]:
+            # Add total count to industry
+            industry_node["entity_count"] = sum(
+                c.get("entity_count", len(c.get("children", []))) 
+                for c in industry_node["children"]
+            )
             root["children"].append(industry_node)
     
     return root
