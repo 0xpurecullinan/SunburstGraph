@@ -134,16 +134,47 @@ def main():
     """Build category tree from Wikipedia."""
     start = time.time()
     
+    # The 13 main categories from Wikipedia:Contents/Categories
+    # https://en.wikipedia.org/wiki/Wikipedia:Contents/Categories
+    ROOT_CATEGORIES = [
+        "Culture",
+        "Geography",
+        "Health",
+        "History",
+        "Human_activities",
+        "Mathematics",
+        "Nature",
+        "People",
+        "Philosophy",
+        "Religion",
+        "Society",
+        "Technology",
+        "Reference_works",
+    ]
+    
     print("🌐 Wikipedia Category Fetcher (Optimized)")
     print("=" * 50)
-    print(f"Root: Main_topic_classifications | Depth: {MAX_DEPTH} | Workers: {MAX_WORKERS}")
+    print(f"Roots: {len(ROOT_CATEGORIES)} main categories | Depth: {MAX_DEPTH} | Workers: {MAX_WORKERS}")
     print()
     
-    tree = build_tree_parallel("Main_topic_classifications")
+    # Build trees for each root category in parallel
+    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
+        futures = {
+            executor.submit(build_tree_parallel, cat, 0): cat 
+            for cat in ROOT_CATEGORIES
+        }
+        
+        children = []
+        for future in as_completed(futures):
+            try:
+                children.append(future.result())
+                print(f"✓ {futures[future]}")
+            except Exception as e:
+                print(f"⚠️ {futures[future]}: {e}")
     
     sunburst_data = {
         "name": "Wikipedia",
-        "children": tree.get("children", [tree])
+        "children": children
     }
     
     output = Path(__file__).parent / "sunburst_data.json"
@@ -159,3 +190,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
