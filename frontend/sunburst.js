@@ -177,6 +177,59 @@
             .style("cursor", "pointer")
             .on("click", clicked);
 
+        // Hover handler to update info panel
+        path.on("mouseover", (event, d) => {
+            updateInfoPanel(d);
+        }).on("mouseout", () => {
+            clearInfoPanel();
+        });
+
+        function updateInfoPanel(d) {
+            const format = d3.format(",d");
+            const data = d.data;
+            
+            document.getElementById('stat-name').textContent = data.name || '—';
+            
+            // Determine type based on depth
+            const types = ['Root', 'Industry', 'Subcategory', 'Entity'];
+            document.getElementById('stat-type').textContent = types[d.depth] || 'Unknown';
+            
+            // Entity count (for categories)
+            if (data.entity_count !== undefined) {
+                document.getElementById('stat-count').textContent = format(data.entity_count);
+            } else if (d.children) {
+                document.getElementById('stat-count').textContent = d.children.length + ' (visible)';
+            } else {
+                document.getElementById('stat-count').textContent = '—';
+            }
+            
+            // Popularity (for entities)
+            document.getElementById('stat-links').textContent = 
+                data.real_value !== undefined ? format(data.real_value) : '—';
+            
+            // Arc size value
+            document.getElementById('stat-score').textContent = 
+                data.value !== undefined ? data.value : '—';
+            
+            // Depth
+            document.getElementById('stat-depth').textContent = d.depth;
+            
+            // Scrollable?
+            const isScrollable = data.entity_count && data.entity_count > CONFIG.rankWindowSize;
+            document.getElementById('stat-scroll').textContent = 
+                isScrollable ? `✅ Yes (${data.entity_count} > ${CONFIG.rankWindowSize})` : '—';
+        }
+
+        function clearInfoPanel() {
+            document.getElementById('stat-name').textContent = '—';
+            document.getElementById('stat-type').textContent = '—';
+            document.getElementById('stat-count').textContent = '—';
+            document.getElementById('stat-links').textContent = '—';
+            document.getElementById('stat-score').textContent = '—';
+            document.getElementById('stat-depth').textContent = '—';
+            document.getElementById('stat-scroll').textContent = '—';
+        }
+
         // Tooltips with entity count and scroll info
         const format = d3.format(",d");
         path.append("title")

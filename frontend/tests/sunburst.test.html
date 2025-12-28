@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sunburst.js Test Suite</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a2e;
+            color: #eee;
+            padding: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        h1 { color: #00d4ff; }
+        .test-group { margin: 20px 0; padding: 15px; background: #16213e; border-radius: 8px; }
+        .test-group h2 { margin-top: 0; color: #a855f7; }
+        .test { padding: 10px; margin: 5px 0; border-radius: 4px; }
+        .pass { background: #064e3b; border-left: 4px solid #10b981; }
+        .fail { background: #7f1d1d; border-left: 4px solid #ef4444; }
+        .pending { background: #78350f; border-left: 4px solid #f59e0b; }
+        .summary { 
+            position: fixed; top: 20px; right: 20px; 
+            background: #0f172a; padding: 15px; border-radius: 8px;
+            min-width: 150px;
+        }
+        code { background: #334155; padding: 2px 6px; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Sunburst.js Test Suite</h1>
+    
+    <div class="summary" id="summary">
+        <strong>Summary</strong><br>
+        ✅ Passed: <span id="passed">0</span><br>
+        ❌ Failed: <span id="failed">0</span><br>
+        ⏳ Pending: <span id="pending">0</span>
+    </div>
+
+    <div id="results"></div>
+
+    <script>
+        // Test utilities
+        const results = { passed: 0, failed: 0, pending: 0 };
+        const resultsEl = document.getElementById('results');
+
+        function assert(condition, message) {
+            if (condition) {
+                results.passed++;
+                return { pass: true, message };
+            } else {
+                results.failed++;
+                return { pass: false, message };
+            }
+        }
+
+        function assertEqual(actual, expected, message) {
+            const pass = JSON.stringify(actual) === JSON.stringify(expected);
+            if (!pass) {
+                message += ` (Expected: ${JSON.stringify(expected)}, Got: ${JSON.stringify(actual)})`;
+            }
+            return assert(pass, message);
+        }
+
+        function test(name, fn) {
+            try {
+                const result = fn();
+                addResult(name, result.pass ? 'pass' : 'fail', result.message);
+            } catch (e) {
+                results.failed++;
+                addResult(name, 'fail', `Error: ${e.message}`);
+            }
+        }
+
+        function pending(name, reason) {
+            results.pending++;
+            addResult(name, 'pending', reason || 'Not implemented');
+        }
+
+        function addResult(name, status, message) {
+            const el = document.createElement('div');
+            el.className = `test ${status}`;
+            el.innerHTML = `<strong>${status === 'pass' ? '✅' : status === 'fail' ? '❌' : '⏳'} ${name}</strong><br><small>${message}</small>`;
+            resultsEl.appendChild(el);
+        }
+
+        function group(name) {
+            const el = document.createElement('div');
+            el.className = 'test-group';
+            el.innerHTML = `<h2>${name}</h2>`;
+            resultsEl.appendChild(el);
+            return el;
+        }
+
+        function updateSummary() {
+            document.getElementById('passed').textContent = results.passed;
+            document.getElementById('failed').textContent = results.failed;
+            document.getElementById('pending').textContent = results.pending;
+        }
+
+        // ========================
+        // UNIT TESTS
+        // ========================
+
+        // --- countMaxEntities ---
+        group('countMaxEntities()');
+
+        function countMaxEntities(node) {
+            if (!node.children || node.children.length === 0) return 0;
+            const hasEntityChildren = node.children.some(c => c.real_value !== undefined);
+            if (hasEntityChildren) return node.children.length;
+            return Math.max(...node.children.map(c => countMaxEntities(c)));
+        }
+
+        test('Returns 0 for empty node', () => {
+            return assertEqual(countMaxEntities({}), 0, 'Empty node returns 0');
+        });
+
+        test('Returns count for entity children', () => {
+            const node = {
+                children: [
+                    { name: 'A', real_value: 100 },
+                    { name: 'B', real_value: 50 },
+                    { name: 'C', real_value: 25 }
+                ]
+            };
+            return assertEqual(countMaxEntities(node), 3, 'Counts 3 entities');
+        });
+
+        test('Recurses into category children', () => {
+            const node = {
+                children: [
+                    { name: 'Cat1', children: [
+                        { name: 'A', real_value: 100 },
+                        { name: 'B', real_value: 50 }
+                    ]},
+                    { name: 'Cat2', children: [
+                        { name: 'X', real_value: 100 },
+                        { name: 'Y', real_value: 50 },
+                        { name: 'Z', real_value: 25 }
+                    ]}
+                ]
+            };
+            return assertEqual(countMaxEntities(node), 3, 'Returns max (3) from Cat2');
+        });
+
+        // --- filterByRank ---
+        group('filterByRank()');
+
+        function filterByRank(node, offset, limit) {
+            const filtered = { name: node.name };
+            if (node.children && node.children.length > 0) {
+                const hasEntityChildren = node.children.some(c => c.real_value !== undefined);
+                if (hasEntityChildren) {
+                    const sorted = [...node.children].sort((a, b) => (b.real_value || 0) - (a.real_value || 0));
+                    filtered.children = sorted.slice(offset, offset + limit);
+                } else {
+                    filtered.children = node.children.map(c => filterByRank(c, offset, limit));
+                }
+            } else if (node.value !== undefined) {
+                filtered.value = node.value;
+            }
+            return filtered;
+        }
+
+        test('Preserves node name', () => {
+            const result = filterByRank({ name: 'Test', children: [] }, 0, 10);
+            return assertEqual(result.name, 'Test', 'Name preserved');
+        });
+
+        test('Slices entities by rank window', () => {
+            const node = {
+                name: 'Test',
+                children: [
+                    { name: 'C', real_value: 10 },
+                    { name: 'A', real_value: 100 },
+                    { name: 'B', real_value: 50 }
+                ]
+            };
+            const result = filterByRank(node, 0, 2);
+            return assertEqual(
+                result.children.map(c => c.name),
+                ['A', 'B'],
+                'Top 2 by popularity: A(100), B(50)'
+            );
+        });
+
+        test('Respects offset', () => {
+            const node = {
+                name: 'Test',
+                children: [
+                    { name: 'A', real_value: 100 },
+                    { name: 'B', real_value: 50 },
+                    { name: 'C', real_value: 10 }
+                ]
+            };
+            const result = filterByRank(node, 1, 2);
+            return assertEqual(
+                result.children.map(c => c.name),
+                ['B', 'C'],
+                'Offset 1, limit 2: B, C'
+            );
+        });
+
+        // --- arcVisible ---
+        group('arcVisible()');
+
+        function arcVisible(d) {
+            return d.y1 <= 3 && d.y0 >= 1 && d.x1 > d.x0;
+        }
+
+        test('Visible at depth 1', () => {
+            return assert(arcVisible({ y0: 1, y1: 2, x0: 0, x1: 1 }), 'Depth 1-2 is visible');
+        });
+
+        test('Hidden at center (y0=0)', () => {
+            return assert(!arcVisible({ y0: 0, y1: 1, x0: 0, x1: 1 }), 'Center hole hidden');
+        });
+
+        test('Hidden beyond depth 3', () => {
+            return assert(!arcVisible({ y0: 3, y1: 4, x0: 0, x1: 1 }), 'Too deep, hidden');
+        });
+
+        test('Hidden if no width (x0 == x1)', () => {
+            return assert(!arcVisible({ y0: 1, y1: 2, x0: 1, x1: 1 }), 'Zero width hidden');
+        });
+
+        // --- labelVisible ---
+        group('labelVisible()');
+
+        function labelVisible(d) {
+            return d.y1 <= 3 && d.y0 >= 1 && (d.y1 - d.y0) * (d.x1 - d.x0) > 0.03;
+        }
+
+        test('Visible for large arc', () => {
+            return assert(labelVisible({ y0: 1, y1: 2, x0: 0, x1: 0.5 }), 'Area 0.5 > 0.03');
+        });
+
+        test('Hidden for small arc', () => {
+            return assert(!labelVisible({ y0: 1, y1: 2, x0: 0, x1: 0.01 }), 'Area 0.01 < 0.03');
+        });
+
+        // --- Integration Tests ---
+        group('Integration Tests');
+
+        pending('Loads sunburst_data.json successfully', 'Requires fetch mock');
+        pending('Click on arc triggers zoom', 'Requires DOM + D3');
+        pending('Shift+Scroll changes rank window', 'Requires event simulation');
+        pending('Breadcrumb updates on click', 'Requires DOM');
+
+        // --- Edge Cases ---
+        group('Edge Cases');
+
+        test('Empty data does not crash', () => {
+            try {
+                filterByRank({ name: 'Empty' }, 0, 10);
+                return assert(true, 'Handles empty data gracefully');
+            } catch (e) {
+                return assert(false, `Crashed: ${e.message}`);
+            }
+        });
+
+        test('Offset beyond data returns empty', () => {
+            const node = {
+                name: 'Test',
+                children: [{ name: 'A', real_value: 100 }]
+            };
+            const result = filterByRank(node, 100, 10);
+            return assertEqual(result.children.length, 0, 'Returns empty array');
+        });
+
+        // Final summary
+        updateSummary();
+    </script>
+</body>
+</html>
