@@ -1,36 +1,42 @@
 #!/usr/bin/env python3
 """
-Wikipedia Category Fetcher
+Wikipedia Category Fetcher (Optimized)
 
 Fetches category hierarchy from Wikipedia API for Sunburst visualization.
-Supports both static pre-fetch and dynamic API endpoints.
+Uses concurrent requests and efficient caching for fast fetching.
 """
 
 import json
 import time
 import hashlib
-import requests
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from functools import lru_cache
+import requests
 
 # Configuration
 CACHE_DIR = Path(__file__).parent / ".cache_wikipedia"
 USE_CACHE = True
-MAX_DEPTH = 3  # Initial static fetch depth
-MAX_SUBCATS = 20  # Max subcategories per category
+MAX_DEPTH = 3
+MAX_SUBCATS = 20
+MAX_WORKERS = 8  # Parallel request threads
 
 WIKIPEDIA_API = "https://en.wikipedia.org/w/api.php"
 USER_AGENT = "SunburstCategoryExplorer/1.0 (github.com/example)"
+
+# Reusable session for connection pooling
+session = requests.Session()
+session.headers.update({"User-Agent": USER_AGENT})
 
 
 def get_cache_path(key: str) -> Path:
     """Generate cache file path."""
     CACHE_DIR.mkdir(exist_ok=True)
-    key_hash = hashlib.md5(key.encode()).hexdigest()[:12]
-    return CACHE_DIR / f"{key_hash}.json"
+    return CACHE_DIR / f"{hashlib.md5(key.encode()).hexdigest()[:12]}.json"
 
 
-def cached_request(key: str) -> dict | None:
-    """Check cache for previous request."""
+def load_cache(key: str) -> list | None:
+    """Load from disk cache."""
     if not USE_CACHE:
         return None
     path = get_cache_path(key)
@@ -38,30 +44,23 @@ def cached_request(key: str) -> dict | None:
         try:
             return json.loads(path.read_text())
         except:
-            return None
+            pass
     return None
 
 
-def save_cache(key: str, data: dict):
-    """Save response to cache."""
+def save_cache(key: str, data: list):
+    """Save to disk cache."""
     if USE_CACHE:
-        path = get_cache_path(key)
-        path.write_text(json.dumps(data))
+        get_cache_path(key).write_text(json.dumps(data))
 
 
-def get_subcategories(category_name: str) -> list[dict]:
+def fetch_subcategories(category_name: str) -> list[str]:
     """
-    Fetch subcategories of a Wikipedia category.
-    
-    Args:
-        category_name: Category name without "Category:" prefix
-    
-    Returns:
-        List of {name, title} dicts
+    Fetch subcategory names for a category. Returns list of names only.
     """
-    cache_key = f"subcats:{category_name}"
-    cached = cached_request(cache_key)
-    if cached:
+    cache_key = f"sub:{category_name}"
+    cached = load_cache(cache_key)
+    if cached is not None:
         return cached
     
     params = {
@@ -74,96 +73,88 @@ def get_subcategories(category_name: str) -> list[dict]:
     }
     
     try:
-        resp = requests.get(
-            WIKIPEDIA_API, 
-            params=params, 
-            headers={"User-Agent": USER_AGENT},
-            timeout=10
-        )
-        data = resp.json()
-        
-        subcats = []
-        for member in data.get("query", {}).get("categorymembers", []):
-            title = member["title"].replace("Category:", "")
-            subcats.append({
-                "name": title,
-                "title": member["title"]
-            })
-        
-        save_cache(cache_key, subcats)
-        time.sleep(0.2)  # Rate limiting
-        return subcats
-        
+        resp = session.get(WIKIPEDIA_API, params=params, timeout=10)
+        members = resp.json().get("query", {}).get("categorymembers", [])
+        names = [m["title"].replace("Category:", "") for m in members]
+        save_cache(cache_key, names)
+        return names
     except Exception as e:
-        print(f"⚠️ Error fetching {category_name}: {e}")
+        print(f"⚠️ {category_name}: {e}")
         return []
 
 
-def build_category_tree(root_name: str, depth: int = 0) -> dict:
+def build_tree_parallel(root_name: str, depth: int = 0) -> dict:
     """
-    Recursively build category tree up to MAX_DEPTH.
-    
-    Args:
-        root_name: Starting category name (without "Category:" prefix)
-        depth: Current recursion depth
-    
-    Returns:
-        Tree node dict with children
+    Build category tree with parallel fetching at each level.
     """
-    print(f"{'  ' * depth}📂 {root_name}")
-    
-    node = {
-        "name": root_name,
-        "value": 1,  # Equal arc sizing
-    }
+    node = {"name": root_name, "value": 1}
     
     if depth >= MAX_DEPTH:
-        node["_expandable"] = True  # Mark as expandable for frontend
+        node["_expandable"] = True
         return node
     
-    subcats = get_subcategories(root_name)
+    subcats = fetch_subcategories(root_name)
+    if not subcats:
+        return node
     
-    if subcats:
-        node["children"] = []
-        node["entity_count"] = len(subcats)
-        
-        for subcat in subcats:
-            child = build_category_tree(subcat["name"], depth + 1)
-            node["children"].append(child)
+    node["entity_count"] = len(subcats)
+    
+    # Parallel fetch children at this level
+    if depth < MAX_DEPTH - 1:
+        with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
+            futures = {
+                executor.submit(build_tree_parallel, name, depth + 1): name 
+                for name in subcats
+            }
+            node["children"] = []
+            for future in as_completed(futures):
+                try:
+                    node["children"].append(future.result())
+                except Exception as e:
+                    print(f"⚠️ {futures[future]}: {e}")
     else:
-        node["value"] = 1
+        # Last level - simple iteration
+        node["children"] = [
+            {"name": name, "value": 1, "_expandable": True} 
+            for name in subcats
+        ]
     
     return node
 
 
+def count_nodes(node: dict) -> int:
+    """Count total nodes in tree."""
+    total = 1
+    for child in node.get("children", []):
+        total += count_nodes(child)
+    return total
+
+
 def main():
-    """Build initial category tree from Wikipedia."""
-    start_time = time.time()
+    """Build category tree from Wikipedia."""
+    start = time.time()
     
-    print("🌐 Wikipedia Category Fetcher")
+    print("🌐 Wikipedia Category Fetcher (Optimized)")
     print("=" * 50)
-    print(f"Starting from: Main_topic_classifications")
-    print(f"Max depth: {MAX_DEPTH}")
+    print(f"Root: Main_topic_classifications | Depth: {MAX_DEPTH} | Workers: {MAX_WORKERS}")
     print()
     
-    # Build tree
-    tree = build_category_tree("Main_topic_classifications")
+    tree = build_tree_parallel("Main_topic_classifications")
     
-    # Wrap in root
     sunburst_data = {
         "name": "Wikipedia",
         "children": tree.get("children", [tree])
     }
     
-    # Save
-    output_file = Path(__file__).parent / "sunburst_data.json"
-    with open(output_file, "w", encoding="utf-8") as f:
-        json.dump(sunburst_data, f, indent=2)
+    output = Path(__file__).parent / "sunburst_data.json"
+    output.write_text(json.dumps(sunburst_data, indent=2))
     
-    elapsed = time.time() - start_time
+    elapsed = time.time() - start
+    node_count = count_nodes(sunburst_data)
+    
     print(f"\n{'=' * 50}")
-    print(f"🎉 Done! Saved to sunburst_data.json")
-    print(f"⏱️  Time: {elapsed:.1f}s")
+    print(f"🎉 Done! {node_count} categories in {elapsed:.1f}s")
+    print(f"📄 Saved to {output.name}")
 
 
 if __name__ == "__main__":
