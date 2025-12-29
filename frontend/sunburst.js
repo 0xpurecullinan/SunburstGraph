@@ -204,10 +204,127 @@
             renderVisible(true); 
         });
 
+        // ===== TOUCH GESTURE SUPPORT FOR iOS =====
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchStartTime = 0;
+        let longPressTimeout = null;
+        let isSwiping = false;
+        const SWIPE_THRESHOLD = 30;  // Minimum pixels for swipe detection
+        const LONG_PRESS_DURATION = 500;  // ms for long-press (hover equivalent)
+
+        svg.on("touchstart", function(event) {
+            if (event.touches.length !== 1) return;
+            
+            const touch = event.touches[0];
+            touchStartX = touch.clientX;
+            touchStartY = touch.clientY;
+            touchStartTime = performance.now();
+            isSwiping = false;
+            
+            // Start long-press timer for hover info
+            const touchEvent = { clientX: touch.clientX, clientY: touch.clientY };
+            longPressTimeout = setTimeout(() => {
+                const nodeUnderTouch = findNodeUnderTouch(touchEvent);
+                if (nodeUnderTouch) {
+                    updateInfoPanel(nodeUnderTouch);
+                    // Haptic feedback if available
+                    if (navigator.vibrate) navigator.vibrate(10);
+                }
+            }, LONG_PRESS_DURATION);
+        });
+
+        svg.on("touchmove", function(event) {
+            if (event.touches.length !== 1) return;
+            
+            const touch = event.touches[0];
+            const deltaX = touch.clientX - touchStartX;
+            const deltaY = touch.clientY - touchStartY;
+            
+            // Cancel long-press if moving
+            if (Math.abs(deltaX) > 10 || Math.abs(deltaY) > 10) {
+                clearTimeout(longPressTimeout);
+                isSwiping = true;
+            }
+            
+            // Prevent page scroll when interacting with chart
+            event.preventDefault();
+        }, { passive: false });
+
+        svg.on("touchend", function(event) {
+            clearTimeout(longPressTimeout);
+            
+            if (event.changedTouches.length !== 1) return;
+            
+            const touch = event.changedTouches[0];
+            const deltaX = touch.clientX - touchStartX;
+            const deltaY = touch.clientY - touchStartY;
+            const duration = performance.now() - touchStartTime;
+            
+            // Horizontal swipe on arc = carousel scroll
+            if (Math.abs(deltaX) > SWIPE_THRESHOLD && Math.abs(deltaX) > Math.abs(deltaY)) {
+                const touchEvent = { clientX: touchStartX, clientY: touchStartY };
+                const parent = findParentArcUnderTouch(touchEvent);
+                
+                if (parent && parent.children && parent.children.length > CONFIG.MAX_VISIBLE_CHILDREN) {
+                    const scrollDelta = deltaX > 0 ? -1 : 1;  // Swipe right = previous, left = next
+                    const currentOffset = parentScrollOffsets.get(parent._id) || 0;
+                    const childCount = parent.children.length;
+                    const newOffset = ((currentOffset + scrollDelta) % childCount + childCount) % childCount;
+                    
+                    parentScrollOffsets.set(parent._id, newOffset);
+                    clearDisplayCache();
+                    renderVisible(true);
+                    
+                    // Haptic feedback
+                    if (navigator.vibrate) navigator.vibrate(5);
+                }
+                return;
+            }
+            
+            // Quick tap = zoom or show entities
+            if (!isSwiping && duration < 300 && Math.abs(deltaX) < 10 && Math.abs(deltaY) < 10) {
+                const touchEvent = { clientX: touch.clientX, clientY: touch.clientY };
+                const tappedNode = findNodeUnderTouch(touchEvent);
+                
+                if (tappedNode) {
+                    if (tappedNode.children) {
+                        zoomTo(tappedNode);
+                    } else if (tappedNode.data.entities && tappedNode.data.entities.length > 0) {
+                        showEntityPanel(tappedNode);
+                    }
+                } else {
+                    // Tapped center = zoom out
+                    const svgNode = svg.node();
+                    const rect = svgNode.getBoundingClientRect();
+                    const centerX = rect.left + rect.width / 2;
+                    const centerY = rect.top + rect.height / 2;
+                    const distToCenter = Math.sqrt(
+                        Math.pow(touch.clientX - centerX, 2) + 
+                        Math.pow(touch.clientY - centerY, 2)
+                    );
+                    const scaleFactor = CONFIG.width / rect.width;
+                    
+                    if (distToCenter * scaleFactor < radius) {
+                        zoomTo(currentFocus.parent || root);
+                    }
+                }
+            }
+            
+            // Clear info panel after lift
+            setTimeout(() => updateInfoPanel(null), 100);
+        });
+
+        // Prevent pinch-zoom on the chart area
+        svg.on("gesturestart", (event) => event.preventDefault());
+        svg.on("gesturechange", (event) => event.preventDefault());
+        svg.on("gestureend", (event) => event.preventDefault());
+
         renderVisible();
         updateBreadcrumb(root);
         updateScrollHint();
     }
+
 
     /**
      * RAF-batched rendering for smooth performance
@@ -264,6 +381,63 @@
         
         return null;
     }
+
+    /**
+     * Find parent arc under touch position (for swipe scrolling)
+     */
+    function findParentArcUnderTouch(touchEvent) {
+        return findParentArcUnderMouse(touchEvent);  // Same logic, reuse
+    }
+
+    /**
+     * Find any node (not just parent) under touch position (for tap to zoom)
+     */
+    function findNodeUnderTouch(touchEvent) {
+        const svgNode = svg.node();
+        const rect = svgNode.getBoundingClientRect();
+        const touchX = touchEvent.clientX - rect.left - rect.width / 2;
+        const touchY = touchEvent.clientY - rect.top - rect.height / 2;
+        
+        const scaleFactor = CONFIG.width / rect.width;
+        const scaledX = touchX * scaleFactor;
+        const scaledY = touchY * scaleFactor;
+        
+        const distance = Math.sqrt(scaledX * scaledX + scaledY * scaledY);
+        let angle = Math.atan2(scaledY, scaledX) + Math.PI / 2;
+        if (angle < 0) angle += 2 * Math.PI;
+        
+        const focusDepth = currentFocus.depth;
+        const relativeDepth = Math.floor(distance / radius);
+        
+        // Check if inside center (zoom out area)
+        if (relativeDepth < 1) return null;
+        if (relativeDepth > CONFIG.VISIBLE_DEPTH_RANGE) return null;
+        
+        const targetDepth = focusDepth + relativeDepth;
+        
+        // Find all visible nodes at this depth
+        const visibleNodes = getVisibleNodes();
+        
+        for (const node of visibleNodes) {
+            if (node.depth !== targetDepth) continue;
+            
+            const displayPos = getDisplayPosition(node);
+            if (!displayPos) continue;
+            
+            // Check angular position
+            if (angle >= displayPos.x0 && angle <= displayPos.x1) {
+                // Check radial position
+                const innerR = displayPos.y0 * radius;
+                const outerR = displayPos.y1 * radius;
+                if (distance >= innerR && distance <= outerR) {
+                    return node;
+                }
+            }
+        }
+        
+        return null;
+    }
+
 
     function getVisibleChildren(parent) {
         if (!parent.children) return [];
