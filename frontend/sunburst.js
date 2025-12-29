@@ -1,8 +1,8 @@
 /**
  * Wikipedia Category Explorer - Sunburst Visualization
  * 
- * VIRTUALIZED RENDERING: Only renders visible arcs for smooth scrolling.
- * Features: Click to zoom, breadcrumb navigation, hover info panel, ring scrolling.
+ * PER-ARC CAROUSEL: Children scroll within their parent's angular space.
+ * Features: Click to zoom, breadcrumb navigation, hover info panel, carousel scrolling.
  */
 
 (function() {
@@ -11,8 +11,8 @@
     const CONFIG = {
         dataUrl: '../backend/sunburst_data_filtered.json',
         width: 928,
-        SCROLL_SENSITIVITY: 0.003,
-        VISIBLE_DEPTH_RANGE: 3,  // Show 3 rings at a time
+        MAX_VISIBLE_CHILDREN: 6,  // Max children shown per parent arc
+        VISIBLE_DEPTH_RANGE: 3,
     };
 
     // DOM elements
@@ -22,15 +22,14 @@
 
     // State
     let root = null;
-    let currentFocus = null;  // The currently zoomed/focused node
-    let ringOffsets = {};     // Angular offset per depth for scrolling
-    let colorScale = null;
+    let currentFocus = null;
+    let parentScrollOffsets = new Map(); // parentId → scroll index
     let svg = null;
     let pathGroup = null;
     let labelGroup = null;
     let radius = 0;
+    let colorScale = null;
 
-    // Load and display data
     async function loadData() {
         try {
             const response = await fetch(CONFIG.dataUrl);
@@ -55,7 +54,6 @@
         const width = CONFIG.width;
         radius = width / 6;
 
-        // Color scale - store on each node for consistency
         colorScale = d3.scaleOrdinal(d3.quantize(d3.interpolateRainbow, data.children?.length + 1 || 2));
 
         // Create hierarchy
@@ -67,21 +65,18 @@
             .size([2 * Math.PI, hierarchy.height + 1])
             (hierarchy);
         
-        // Initialize each node
+        // Assign unique IDs and colors
+        let nodeId = 0;
         root.each(d => {
+            d._id = nodeId++;
             d.current = { x0: d.x0, x1: d.x1, y0: d.y0, y1: d.y1 };
-            // Pre-compute color based on root ancestor
+            // Pre-compute color
             let node = d;
             while (node.depth > 1) node = node.parent;
             d._color = colorScale(node.data.name);
         });
 
         currentFocus = root;
-        
-        // Initialize ring offsets
-        for (let i = 0; i <= hierarchy.height; i++) {
-            ringOffsets[i] = 0;
-        }
 
         // Create SVG
         svg = d3.select(chartContainer)
@@ -91,7 +86,6 @@
             .style("max-width", "100%")
             .style("height", "auto");
 
-        // Groups for paths and labels
         pathGroup = svg.append("g").attr("class", "arcs");
         labelGroup = svg.append("g")
             .attr("class", "labels")
@@ -99,7 +93,7 @@
             .attr("text-anchor", "middle")
             .style("user-select", "none");
 
-        // Center circle (click to zoom out)
+        // Center circle
         svg.append("circle")
             .attr("r", radius)
             .attr("fill", "none")
@@ -115,107 +109,196 @@
             .attr("pointer-events", "none")
             .text("Click center to zoom out");
 
-        // Scroll handler
+        // Scroll handler - detects parent arc under mouse
         let lastScrollTime = 0;
         svg.on("wheel", function(event) {
             event.preventDefault();
             
             const now = performance.now();
-            if (now - lastScrollTime < 16) return;
+            if (now - lastScrollTime < 50) return; // Throttle
             lastScrollTime = now;
             
-            const depth = getHoverDepth(event);
-            if (depth < 1 || depth > CONFIG.VISIBLE_DEPTH_RANGE) return;
+            const parent = findParentArcUnderMouse(event);
+            if (!parent || !parent.children || parent.children.length <= CONFIG.MAX_VISIBLE_CHILDREN) return;
             
-            const actualDepth = currentFocus.depth + depth;
-            const delta = event.deltaY * CONFIG.SCROLL_SENSITIVITY;
-            ringOffsets[actualDepth] = (ringOffsets[actualDepth] || 0) + delta;
+            const delta = Math.sign(event.deltaY);
+            const currentOffset = parentScrollOffsets.get(parent._id) || 0;
+            const childCount = parent.children.length;
+            const newOffset = ((currentOffset + delta) % childCount + childCount) % childCount;
             
+            parentScrollOffsets.set(parent._id, newOffset);
             renderVisible();
         });
 
-        // Initial render
         renderVisible();
         updateBreadcrumb(root);
     }
 
     /**
-     * Get which depth ring the mouse is hovering over (1, 2, or 3 from center)
+     * Find which parent arc (with children) is under the mouse
      */
-    function getHoverDepth(event) {
+    function findParentArcUnderMouse(event) {
         const svgNode = svg.node();
         const rect = svgNode.getBoundingClientRect();
         const mouseX = event.clientX - rect.left - rect.width / 2;
         const mouseY = event.clientY - rect.top - rect.height / 2;
-        const distance = Math.sqrt(mouseX * mouseX + mouseY * mouseY);
+        
         const scaleFactor = CONFIG.width / rect.width;
-        return Math.floor(distance * scaleFactor / radius) + 1;
+        const scaledX = mouseX * scaleFactor;
+        const scaledY = mouseY * scaleFactor;
+        
+        const distance = Math.sqrt(scaledX * scaledX + scaledY * scaledY);
+        let angle = Math.atan2(scaledY, scaledX) + Math.PI / 2;
+        if (angle < 0) angle += 2 * Math.PI;
+        
+        // Find all visible ancestors at each depth, check which one contains the angle
+        const focusDepth = currentFocus.depth;
+        const relativeDepth = Math.floor(distance / radius);
+        
+        if (relativeDepth < 1 || relativeDepth > CONFIG.VISIBLE_DEPTH_RANGE) return null;
+        
+        // Find node at this depth that contains the angle
+        const targetDepth = focusDepth + relativeDepth;
+        
+        // Search for matching parent (one level up from where we're hovering)
+        let candidates = [];
+        root.each(d => {
+            if (d.depth === targetDepth - 1 && d.children) {
+                // Check if we're a descendant of current focus
+                let node = d;
+                while (node && node !== currentFocus) node = node.parent;
+                if (node === currentFocus) {
+                    candidates.push(d);
+                }
+            }
+        });
+        
+        // Find parent whose children contain this angle
+        for (const parent of candidates) {
+            const displayPos = getDisplayPosition(parent);
+            if (displayPos && angle >= displayPos.x0 && angle <= displayPos.x1) {
+                return parent;
+            }
+        }
+        
+        return null;
     }
 
     /**
-     * Filter to only nodes visible in current view
+     * Get the visible children for a parent, accounting for scroll offset
+     */
+    function getVisibleChildren(parent) {
+        if (!parent.children) return [];
+        
+        const allChildren = parent.children;
+        const total = allChildren.length;
+        
+        if (total <= CONFIG.MAX_VISIBLE_CHILDREN) {
+            return allChildren;
+        }
+        
+        const offset = parentScrollOffsets.get(parent._id) || 0;
+        const visible = [];
+        
+        for (let i = 0; i < CONFIG.MAX_VISIBLE_CHILDREN; i++) {
+            visible.push(allChildren[(offset + i) % total]);
+        }
+        
+        return visible;
+    }
+
+    /**
+     * Calculate display position for a node (with carousel offset applied)
+     */
+    function getDisplayPosition(node) {
+        if (node === currentFocus || !node.parent) {
+            return node.current;
+        }
+        
+        const parent = node.parent;
+        const visibleSiblings = getVisibleChildren(parent);
+        const siblingIndex = visibleSiblings.indexOf(node);
+        
+        if (siblingIndex === -1) {
+            return null; // Not visible
+        }
+        
+        const parentPos = getDisplayPosition(parent);
+        if (!parentPos) return null;
+        
+        const parentSpan = parentPos.x1 - parentPos.x0;
+        const childSpan = parentSpan / visibleSiblings.length;
+        
+        return {
+            x0: parentPos.x0 + siblingIndex * childSpan,
+            x1: parentPos.x0 + (siblingIndex + 1) * childSpan,
+            y0: node.current.y0,
+            y1: node.current.y1,
+        };
+    }
+
+    /**
+     * Get all nodes that should be rendered
      */
     function getVisibleNodes() {
         const focusDepth = currentFocus.depth;
-        return root.descendants().filter(d => {
-            // Must be within visible depth range
-            const relativeDepth = d.depth - focusDepth;
-            if (relativeDepth < 1 || relativeDepth > CONFIG.VISIBLE_DEPTH_RANGE) return false;
+        const result = [];
+        
+        function traverse(node) {
+            const relativeDepth = node.depth - focusDepth;
             
-            // Must have non-zero angular width
-            const current = d.current;
-            if (current.x1 <= current.x0) return false;
+            if (relativeDepth < 1 || relativeDepth > CONFIG.VISIBLE_DEPTH_RANGE) {
+                return;
+            }
             
-            // Must be a descendant of current focus
-            let node = d;
-            while (node && node !== currentFocus) node = node.parent;
-            return node === currentFocus;
-        });
+            // Check if this node is a visible child of its parent
+            if (node.parent) {
+                const visibleSiblings = getVisibleChildren(node.parent);
+                if (!visibleSiblings.includes(node)) {
+                    return; // Not in visible window
+                }
+            }
+            
+            result.push(node);
+            
+            // Traverse visible children
+            const visibleChildren = getVisibleChildren(node);
+            visibleChildren.forEach(child => traverse(child));
+        }
+        
+        // Start from focus's visible children
+        const focusChildren = getVisibleChildren(currentFocus);
+        focusChildren.forEach(child => traverse(child));
+        
+        return result;
     }
 
     /**
-     * Create arc generator with scroll offset applied
-     */
-    function createArc() {
-        return d3.arc()
-            .startAngle(d => {
-                const offset = ringOffsets[d.depth] || 0;
-                return normalizeAngle(d.current.x0 + offset);
-            })
-            .endAngle(d => {
-                const offset = ringOffsets[d.depth] || 0;
-                let end = normalizeAngle(d.current.x1 + offset);
-                const start = normalizeAngle(d.current.x0 + offset);
-                // Handle wrap-around
-                if (end < start) end += 2 * Math.PI;
-                return end;
-            })
-            .padAngle(d => Math.min((d.current.x1 - d.current.x0) / 2, 0.005))
-            .padRadius(radius * 1.5)
-            .innerRadius(d => d.current.y0 * radius)
-            .outerRadius(d => Math.max(d.current.y0 * radius, d.current.y1 * radius - 1));
-    }
-
-    function normalizeAngle(angle) {
-        const TWO_PI = 2 * Math.PI;
-        return ((angle % TWO_PI) + TWO_PI) % TWO_PI;
-    }
-
-    /**
-     * Render only visible arcs - the core virtualization
+     * Render visible arcs
      */
     function renderVisible() {
         const visibleNodes = getVisibleNodes();
-        const arc = createArc();
+        
+        const arc = d3.arc()
+            .startAngle(d => {
+                const pos = getDisplayPosition(d);
+                return pos ? pos.x0 : 0;
+            })
+            .endAngle(d => {
+                const pos = getDisplayPosition(d);
+                return pos ? pos.x1 : 0;
+            })
+            .padAngle(0.005)
+            .padRadius(radius * 1.5)
+            .innerRadius(d => d.current.y0 * radius)
+            .outerRadius(d => Math.max(d.current.y0 * radius, d.current.y1 * radius - 1));
 
-        // Update arcs using D3 data join
+        // Update arcs
         const paths = pathGroup.selectAll("path")
-            .data(visibleNodes, d => d.data.name + '_' + d.depth);
+            .data(visibleNodes, d => d._id);
 
-        // Exit
         paths.exit().remove();
 
-        // Enter
         const entering = paths.enter()
             .append("path")
             .attr("fill", d => d._color)
@@ -227,20 +310,19 @@
             .on("mouseover", (event, d) => updateInfoPanel(d))
             .on("mouseout", () => updateInfoPanel(null));
 
-        // Update + Enter
         entering.merge(paths)
             .attr("d", arc);
 
-        // Tooltips
         entering.append("title")
-            .text(d => {
-                const ancestors = d.ancestors().map(d => d.data.name).reverse().join(" › ");
-                return ancestors;
-            });
+            .text(d => d.ancestors().map(n => n.data.name).reverse().join(" › "));
 
         // Update labels
         const labels = labelGroup.selectAll("text")
-            .data(visibleNodes.filter(d => labelVisible(d.current)), d => d.data.name + '_' + d.depth);
+            .data(visibleNodes.filter(d => {
+                const pos = getDisplayPosition(d);
+                if (!pos) return false;
+                return (pos.y1 - pos.y0) * (pos.x1 - pos.x0) > 0.03;
+            }), d => d._id);
 
         labels.exit().remove();
 
@@ -252,12 +334,17 @@
             .text(d => d.data.name);
     }
 
-    /**
-     * Zoom to a specific node
-     */
+    function labelTransform(d) {
+        const pos = getDisplayPosition(d);
+        if (!pos) return "";
+        const x = ((pos.x0 + pos.x1) / 2) * 180 / Math.PI;
+        const y = (pos.y0 + pos.y1) / 2 * radius;
+        return `rotate(${x - 90}) translate(${y},0) rotate(${x < 180 ? 0 : 180})`;
+    }
+
     function zoomTo(target) {
         currentFocus = target;
-
+        
         // Calculate new positions relative to target
         root.each(d => {
             d.target = {
@@ -268,46 +355,17 @@
             };
         });
 
-        // Reset ring offsets for new view
-        Object.keys(ringOffsets).forEach(k => ringOffsets[k] = 0);
+        // Clear scroll offsets for cleaner view
+        parentScrollOffsets.clear();
 
-        // Animate transition
-        const arc = createArc();
         const t = svg.transition().duration(750);
 
-        pathGroup.selectAll("path")
-            .transition(t)
-            .tween("data", d => {
-                const i = d3.interpolate(d.current, d.target);
-                return time => { d.current = i(time); };
-            })
-            .attrTween("d", d => () => arc(d));
-
-        labelGroup.selectAll("text")
-            .transition(t)
-            .attrTween("transform", d => () => labelTransform(d));
-
-        // After transition, re-render with new visible set
         t.on("end", () => {
             root.each(d => d.current = d.target);
             renderVisible();
         });
 
         updateBreadcrumb(target);
-    }
-
-    function labelVisible(d) {
-        return d.y1 <= CONFIG.VISIBLE_DEPTH_RANGE && d.y0 >= 1 && 
-               (d.y1 - d.y0) * (d.x1 - d.x0) > 0.03;
-    }
-
-    function labelTransform(d) {
-        const offset = ringOffsets[d.depth] || 0;
-        const x0 = d.current.x0 + offset;
-        const x1 = d.current.x1 + offset;
-        const x = ((x0 + x1) / 2) * 180 / Math.PI;
-        const y = (d.current.y0 + d.current.y1) / 2 * radius;
-        return `rotate(${x - 90}) translate(${y},0) rotate(${x < 180 ? 0 : 180})`;
     }
 
     function updateInfoPanel(node) {
@@ -323,7 +381,7 @@
         }
 
         if (statName) statName.textContent = node.data.name;
-        if (statType) statType.textContent = node.children ? 'Category' : 'Leaf';
+        if (statType) statType.textContent = node.children ? `Category (${node.children.length} sub)` : 'Leaf';
         if (statDepth) statDepth.textContent = node.depth;
     }
 
