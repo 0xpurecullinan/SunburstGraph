@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Tests</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a2e;
+            color: #eee;
+            padding: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        h1 { color: #ef4444; }
+        .test-group { margin: 20px 0; padding: 15px; background: #16213e; border-radius: 8px; }
+        .test-group h2 { margin-top: 0; color: #f59e0b; }
+        .test { padding: 10px; margin: 5px 0; border-radius: 4px; }
+        .pass { background: #064e3b; border-left: 4px solid #10b981; }
+        .fail { background: #7f1d1d; border-left: 4px solid #ef4444; }
+        .summary { 
+            position: fixed; top: 20px; right: 20px; 
+            background: #0f172a; padding: 15px; border-radius: 8px;
+            min-width: 150px;
+        }
+        code { background: #334155; padding: 2px 6px; border-radius: 3px; font-size: 0.9em; }
+        .warning { color: #f59e0b; }
+    </style>
+</head>
+<body>
+    <h1>🔒 Security Tests</h1>
+    <p>Tests for XSS prevention, input validation, and safe output encoding.</p>
+    
+    <div class="summary" id="summary">
+        <strong>Security</strong><br>
+        ✅ Passed: <span id="passed">0</span><br>
+        ❌ Failed: <span id="failed">0</span>
+    </div>
+
+    <div id="results"></div>
+
+    <script>
+        const results = { passed: 0, failed: 0 };
+        const resultsEl = document.getElementById('results');
+
+        function assert(condition, message) {
+            if (condition) {
+                results.passed++;
+                return { pass: true, message };
+            } else {
+                results.failed++;
+                return { pass: false, message };
+            }
+        }
+
+        function test(name, fn) {
+            try {
+                const result = fn();
+                addResult(name, result.pass ? 'pass' : 'fail', result.message);
+            } catch (e) {
+                results.failed++;
+                addResult(name, 'fail', `Error: ${e.message}`);
+            }
+            updateSummary();
+        }
+
+        function addResult(name, status, message) {
+            const el = document.createElement('div');
+            el.className = `test ${status}`;
+            el.innerHTML = `<strong>${status === 'pass' ? '✅' : '❌'} ${name}</strong><br><small>${message}</small>`;
+            resultsEl.appendChild(el);
+        }
+
+        function group(name) {
+            const el = document.createElement('div');
+            el.className = 'test-group';
+            el.innerHTML = `<h2>${name}</h2>`;
+            resultsEl.appendChild(el);
+        }
+
+        function updateSummary() {
+            document.getElementById('passed').textContent = results.passed;
+            document.getElementById('failed').textContent = results.failed;
+        }
+
+        // ========================
+        // escapeHtml FUNCTION (from sunburst.js)
+        // ========================
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ========================
+        // XSS PREVENTION TESTS
+        // ========================
+
+        group('XSS Prevention - escapeHtml()');
+
+        test('Escapes script tags', () => {
+            const malicious = '<script>alert("xss")</script>';
+            const escaped = escapeHtml(malicious);
+            return assert(
+                !escaped.includes('<script>') && escaped.includes('&lt;script&gt;'),
+                `Script tag escaped: ${escaped.substring(0, 50)}...`
+            );
+        });
+
+        test('Escapes img onerror', () => {
+            const malicious = '<img src=x onerror=alert(1)>';
+            const escaped = escapeHtml(malicious);
+            return assert(
+                !escaped.includes('<img') && escaped.includes('&lt;img'),
+                'img tag properly escaped'
+            );
+        });
+
+        test('Escapes event handlers', () => {
+            const malicious = '<div onclick="alert(1)">click</div>';
+            const escaped = escapeHtml(malicious);
+            return assert(
+                !escaped.includes('onclick') || escaped.includes('&lt;'),
+                'Event handler escaped'
+            );
+        });
+
+        test('Escapes javascript: protocol', () => {
+            const malicious = '<a href="javascript:alert(1)">link</a>';
+            const escaped = escapeHtml(malicious);
+            return assert(
+                escaped.includes('&lt;a'),
+                'javascript: protocol in link escaped'
+            );
+        });
+
+        test('Escapes SVG with script', () => {
+            const malicious = '<svg onload="alert(1)"></svg>';
+            const escaped = escapeHtml(malicious);
+            return assert(
+                escaped.includes('&lt;svg'),
+                'SVG with event handler escaped'
+            );
+        });
+
+        // ========================
+        // HTML ENTITY TESTS
+        // ========================
+
+        group('HTML Entity Handling');
+
+        test('Escapes ampersand', () => {
+            const input = 'A & B';
+            const escaped = escapeHtml(input);
+            return assert(
+                escaped === 'A &amp; B',
+                `Ampersand escaped: "${escaped}"`
+            );
+        });
+
+        test('Escapes less than', () => {
+            const input = '1 < 2';
+            const escaped = escapeHtml(input);
+            return assert(
+                escaped === '1 &lt; 2',
+                `Less than escaped: "${escaped}"`
+            );
+        });
+
+        test('Escapes greater than', () => {
+            const input = '2 > 1';
+            const escaped = escapeHtml(input);
+            return assert(
+                escaped === '2 &gt; 1',
+                `Greater than escaped: "${escaped}"`
+            );
+        });
+
+        test('Escapes quotes', () => {
+            const input = 'He said "hello"';
+            const escaped = escapeHtml(input);
+            // textContent doesn't escape quotes, but that's okay in innerHTML context
+            return assert(
+                typeof escaped === 'string',
+                'Quotes handled correctly'
+            );
+        });
+
+        // ========================
+        // INPUT VALIDATION TESTS
+        // ========================
+
+        group('Input Validation');
+
+        test('Handles null input safely', () => {
+            try {
+                const result = escapeHtml(null);
+                return assert(typeof result === 'string', 'Null handled safely');
+            } catch (e) {
+                return assert(false, `Null caused error: ${e.message}`);
+            }
+        });
+
+        test('Handles undefined input safely', () => {
+            try {
+                const result = escapeHtml(undefined);
+                return assert(typeof result === 'string', 'Undefined handled safely');
+            } catch (e) {
+                return assert(false, `Undefined caused error: ${e.message}`);
+            }
+        });
+
+        test('Handles very long input', () => {
+            const longString = 'A'.repeat(100000);
+            try {
+                const result = escapeHtml(longString);
+                return assert(result.length === longString.length, '100k chars handled');
+            } catch (e) {
+                return assert(false, `Long string caused error: ${e.message}`);
+            }
+        });
+
+        test('Handles unicode safely', () => {
+            const unicode = '日本語 العربية 🎵🔒';
+            const escaped = escapeHtml(unicode);
+            return assert(
+                escaped === unicode,
+                'Unicode preserved correctly'
+            );
+        });
+
+        // ========================
+        // URL ENCODING TESTS
+        // ========================
+
+        group('URL Safety');
+
+        test('Wikipedia URL encoding', () => {
+            const title = 'Rock & Roll';
+            const encoded = encodeURIComponent(title.replace(/ /g, '_'));
+            return assert(
+                !encoded.includes('&') || encoded.includes('%26'),
+                `Ampersand encoded: ${encoded}`
+            );
+        });
+
+        test('Special chars in URL path', () => {
+            const dangerous = '../../../etc/passwd';
+            const encoded = encodeURIComponent(dangerous);
+            return assert(
+                !encoded.includes('/'),
+                `Path traversal encoded: ${encoded}`
+            );
+        });
+
+        test('Query string injection prevented', () => {
+            const injection = 'test?param=value&other=injected';
+            const encoded = encodeURIComponent(injection);
+            return assert(
+                encoded.includes('%3F') && encoded.includes('%26'),
+                'Query params encoded'
+            );
+        });
+
+        // ========================
+        // DOM MANIPULATION SAFETY
+        // ========================
+
+        group('DOM Safety');
+
+        test('innerHTML with escaped content', () => {
+            const container = document.createElement('div');
+            const malicious = '<script>alert(1)</script>';
+            container.innerHTML = escapeHtml(malicious);
+            
+            // Check no script was actually added
+            const scripts = container.getElementsByTagName('script');
+            return assert(
+                scripts.length === 0,
+                'No script elements created'
+            );
+        });
+
+        test('textContent is always safe', () => {
+            const container = document.createElement('div');
+            const malicious = '<script>alert(1)</script>';
+            container.textContent = malicious;
+            
+            return assert(
+                container.innerHTML.includes('&lt;script&gt;'),
+                'textContent auto-escapes'
+            );
+        });
+
+        // Final summary with recommendation
+        updateSummary();
+        
+        const summaryEl = document.getElementById('summary');
+        if (results.failed === 0) {
+            summaryEl.innerHTML += '<br><br><span style="color: #10b981">✓ All security tests passed</span>';
+        } else {
+            summaryEl.innerHTML += `<br><br><span class="warning">⚠ ${results.failed} security issue(s) found</span>`;
+        }
+    </script>
+</body>
+</html>

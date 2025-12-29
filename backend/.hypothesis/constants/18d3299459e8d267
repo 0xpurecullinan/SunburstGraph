@@ -1,0 +1,4 @@
+# file: /Users/macbook/Sunburst into NeuroGraph/backend/entity_fetcher.py
+# hypothesis_version: 6.148.8
+
+[0.05, 200, 500, ' (disambiguation)', ' (given name)', ' (name)', ' (surname)', '%Y%m%d', '--include-all', '--include-lists', '--include-meta-pages', '--input', '--limit', '--min-views', '--no-min-views', '--output', '--test', '.cache_entities', '2000-01-01', '=', 'Bibliography of ', 'CAT', 'Category:', 'Comparison of ', 'FILE', 'Fetching pageviews', 'Glossary of ', 'Help:', 'Index of ', 'Input JSON file', 'List of ', 'Lists of ', 'Outline of ', 'Output JSON file', 'Portal:', 'Processing', 'Template:', 'Test single category', 'Timeline of ', 'User-Agent', 'Wikipedia:', '_', '__main__', '_expandable', '_ts', 'action', 'categorymembers', 'children', 'cmlimit', 'cmtitle', 'cmtype', 'e', 'entities', 'entity_count', 'format', 'items', 'json', 'list', 'name', 'page', 'query', 'rank', 'store_true', 'title', 'total', 'v', 'views']

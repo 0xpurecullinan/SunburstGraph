@@ -270,6 +270,302 @@
             return assertEqual(result.children.length, 0, 'Returns empty array');
         });
 
+        // --- Filter Mode Toggle Tests ---
+        group('Filter Mode Toggle');
+
+        // Simulated filter functions from sunburst.js
+        function formatViews(num) {
+            if (num >= 1000000) {
+                return (num / 1000000).toFixed(1) + 'M';
+            } else if (num >= 1000) {
+                return (num / 1000).toFixed(1) + 'K';
+            }
+            return num.toLocaleString();
+        }
+
+        test('formatViews: Millions', () => {
+            return assertEqual(formatViews(15000000), '15.0M', '15M formatted correctly');
+        });
+
+        test('formatViews: Thousands', () => {
+            return assertEqual(formatViews(5000), '5.0K', '5K formatted correctly');
+        });
+
+        test('formatViews: Hundreds', () => {
+            return assertEqual(formatViews(500), '500', '500 no suffix');
+        });
+
+        test('formatViews: Zero', () => {
+            return assertEqual(formatViews(0), '0', 'Zero formatted');
+        });
+
+        function getRankClass(rank) {
+            if (rank === 1) return 'gold';
+            if (rank === 2) return 'silver';
+            if (rank === 3) return 'bronze';
+            return '';
+        }
+
+        test('getRankClass: Gold for rank 1', () => {
+            return assertEqual(getRankClass(1), 'gold', 'Rank 1 = gold');
+        });
+
+        test('getRankClass: Silver for rank 2', () => {
+            return assertEqual(getRankClass(2), 'silver', 'Rank 2 = silver');
+        });
+
+        test('getRankClass: Bronze for rank 3', () => {
+            return assertEqual(getRankClass(3), 'bronze', 'Rank 3 = bronze');
+        });
+
+        test('getRankClass: Empty for rank 4+', () => {
+            return assertEqual(getRankClass(4), '', 'Rank 4+ = empty');
+        });
+
+        test('getRankClass: Empty for rank 10', () => {
+            return assertEqual(getRankClass(10), '', 'Rank 10 = empty');
+        });
+
+        // --- Entity Data Tests ---
+        group('Entity Data Structures');
+
+        test('Data with both entities and entities_raw', () => {
+            const data = {
+                entities: [{ title: 'A', views: 1000 }],
+                entities_raw: [
+                    { title: 'List of items', views: 2000 },
+                    { title: 'A', views: 1000 },
+                ]
+            };
+            return assert(
+                data.entities.length < data.entities_raw.length,
+                'Raw should have more items than filtered'
+            );
+        });
+
+        test('Filtered entities subset of raw', () => {
+            const filtered = [{ title: 'A' }, { title: 'B' }];
+            const raw = [{ title: 'List of X' }, { title: 'A' }, { title: 'B' }];
+            
+            const filteredTitles = new Set(filtered.map(e => e.title));
+            const rawTitles = new Set(raw.map(e => e.title));
+            
+            const isSubset = [...filteredTitles].every(t => rawTitles.has(t));
+            return assert(isSubset, 'Filtered titles are subset of raw');
+        });
+
+        // --- Filter Application Tests ---
+        group('Frontend Filter Application');
+
+        function applyViewFilter(entities, minViews) {
+            return entities.filter(e => e.views >= minViews);
+        }
+
+        test('Filter by min views: 1K threshold', () => {
+            const entities = [
+                { title: 'High', views: 5000 },
+                { title: 'Medium', views: 1000 },
+                { title: 'Low', views: 500 },
+            ];
+            const result = applyViewFilter(entities, 1000);
+            return assertEqual(result.length, 2, '2 entities >= 1000 views');
+        });
+
+        test('Filter by min views: All pass at 0', () => {
+            const entities = [
+                { title: 'A', views: 100 },
+                { title: 'B', views: 0 },
+            ];
+            const result = applyViewFilter(entities, 0);
+            return assertEqual(result.length, 2, 'All pass at min 0');
+        });
+
+        test('Filter by min views: None pass at high threshold', () => {
+            const entities = [
+                { title: 'A', views: 100 },
+                { title: 'B', views: 500 },
+            ];
+            const result = applyViewFilter(entities, 1000000);
+            return assertEqual(result.length, 0, 'None pass at 1M threshold');
+        });
+
+        function sortEntities(entities, sortBy) {
+            const sorted = [...entities];
+            switch (sortBy) {
+                case 'views-desc':
+                    sorted.sort((a, b) => b.views - a.views);
+                    break;
+                case 'views-asc':
+                    sorted.sort((a, b) => a.views - b.views);
+                    break;
+                case 'name-asc':
+                    sorted.sort((a, b) => a.title.localeCompare(b.title));
+                    break;
+                case 'name-desc':
+                    sorted.sort((a, b) => b.title.localeCompare(a.title));
+                    break;
+            }
+            return sorted;
+        }
+
+        test('Sort by views descending', () => {
+            const entities = [
+                { title: 'B', views: 100 },
+                { title: 'A', views: 500 },
+            ];
+            const sorted = sortEntities(entities, 'views-desc');
+            return assertEqual(sorted[0].title, 'A', 'Highest views first');
+        });
+
+        test('Sort by views ascending', () => {
+            const entities = [
+                { title: 'B', views: 500 },
+                { title: 'A', views: 100 },
+            ];
+            const sorted = sortEntities(entities, 'views-asc');
+            return assertEqual(sorted[0].title, 'A', 'Lowest views first');
+        });
+
+        test('Sort by name A-Z', () => {
+            const entities = [
+                { title: 'Zebra', views: 100 },
+                { title: 'Apple', views: 500 },
+            ];
+            const sorted = sortEntities(entities, 'name-asc');
+            return assertEqual(sorted[0].title, 'Apple', 'Apple before Zebra');
+        });
+
+        test('Sort by name Z-A', () => {
+            const entities = [
+                { title: 'Apple', views: 100 },
+                { title: 'Zebra', views: 500 },
+            ];
+            const sorted = sortEntities(entities, 'name-desc');
+            return assertEqual(sorted[0].title, 'Zebra', 'Zebra before Apple');
+        });
+
+        function applyLimit(entities, limit) {
+            if (limit >= 100) return entities;  // 100 = "All"
+            return entities.slice(0, limit);
+        }
+
+        test('Apply limit: 10', () => {
+            const entities = Array.from({ length: 25 }, (_, i) => ({ title: `E${i}` }));
+            const result = applyLimit(entities, 10);
+            return assertEqual(result.length, 10, 'Limited to 10');
+        });
+
+        test('Apply limit: 100 (All)', () => {
+            const entities = Array.from({ length: 50 }, (_, i) => ({ title: `E${i}` }));
+            const result = applyLimit(entities, 100);
+            return assertEqual(result.length, 50, 'No limit applied for 100');
+        });
+
+        // --- View Thresholds Tests ---
+        group('View Threshold Mapping');
+
+        const VIEW_THRESHOLDS = [0, 1000, 10000, 100000, 500000, 1000000, 10000000];
+        const VIEW_LABELS = ['0', '1K', '10K', '100K', '500K', '1M', '10M'];
+
+        test('Slider value 0 = 0 views', () => {
+            return assertEqual(VIEW_THRESHOLDS[0], 0, 'Index 0 = 0');
+        });
+
+        test('Slider value 3 = 100K views', () => {
+            return assertEqual(VIEW_THRESHOLDS[3], 100000, 'Index 3 = 100K');
+        });
+
+        test('Slider value 6 = 10M views', () => {
+            return assertEqual(VIEW_THRESHOLDS[6], 10000000, 'Index 6 = 10M');
+        });
+
+        test('Label for index 0', () => {
+            return assertEqual(VIEW_LABELS[0], '0', 'Label 0');
+        });
+
+        test('Label for index 5', () => {
+            return assertEqual(VIEW_LABELS[5], '1M', 'Label 1M');
+        });
+
+        // --- Mode Toggle State Tests ---
+        group('Filter Mode State');
+
+        test('Default mode is filtered', () => {
+            const filterMode = 'filtered';  // Default
+            return assertEqual(filterMode, 'filtered', 'Starts in filtered mode');
+        });
+
+        test('Mode toggle to raw', () => {
+            let filterMode = 'filtered';
+            filterMode = 'raw';  // Toggle
+            return assertEqual(filterMode, 'raw', 'Toggled to raw');
+        });
+
+        test('Mode toggle back to filtered', () => {
+            let filterMode = 'raw';
+            filterMode = 'filtered';  // Toggle back
+            return assertEqual(filterMode, 'filtered', 'Toggled back to filtered');
+        });
+
+        function getEntitiesForMode(data, mode) {
+            if (mode === 'raw' && data.entities_raw) {
+                return data.entities_raw;
+            }
+            return data.entities || [];
+        }
+
+        test('getEntitiesForMode: filtered mode', () => {
+            const data = {
+                entities: [{ title: 'A' }],
+                entities_raw: [{ title: 'List' }, { title: 'A' }]
+            };
+            const result = getEntitiesForMode(data, 'filtered');
+            return assertEqual(result.length, 1, 'Returns filtered entities');
+        });
+
+        test('getEntitiesForMode: raw mode', () => {
+            const data = {
+                entities: [{ title: 'A' }],
+                entities_raw: [{ title: 'List' }, { title: 'A' }]
+            };
+            const result = getEntitiesForMode(data, 'raw');
+            return assertEqual(result.length, 2, 'Returns raw entities');
+        });
+
+        test('getEntitiesForMode: fallback when no raw', () => {
+            const data = {
+                entities: [{ title: 'A' }]
+            };
+            const result = getEntitiesForMode(data, 'raw');
+            return assertEqual(result.length, 1, 'Falls back to entities');
+        });
+
+        // --- Combined Filter Pipeline Test ---
+        group('Complete Filter Pipeline');
+
+        test('Full filter pipeline: view + sort + limit', () => {
+            const entities = [
+                { title: 'Z-High', views: 10000 },
+                { title: 'A-Medium', views: 5000 },
+                { title: 'M-Low', views: 100 },
+                { title: 'B-High2', views: 8000 },
+            ];
+            
+            // Apply view filter (min 1000)
+            let result = applyViewFilter(entities, 1000);
+            // Sort by views desc
+            result = sortEntities(result, 'views-desc');
+            // Limit to 2
+            result = applyLimit(result, 2);
+            
+            return assert(
+                result.length === 2 &&
+                result[0].title === 'Z-High' &&
+                result[1].title === 'B-High2',
+                'Pipeline: filter(1K) -> sort(views-desc) -> limit(2)'
+            );
+        });
+
         // Final summary
         updateSummary();
     </script>

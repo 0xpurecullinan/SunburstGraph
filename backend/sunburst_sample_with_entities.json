@@ -1,0 +1,120 @@
+{
+  "name": "Wikipedia",
+  "value": 1,
+  "children": [
+    {
+      "name": "Sports",
+      "value": 1,
+      "children": [
+        {
+          "name": "Football players",
+          "value": 1,
+          "_expandable": true,
+          "entities": [
+            {"title": "Lionel Messi", "views": 12400000, "rank": 1},
+            {"title": "Cristiano Ronaldo", "views": 10500000, "rank": 2},
+            {"title": "Neymar", "views": 4200000, "rank": 3},
+            {"title": "Kylian Mbappé", "views": 3800000, "rank": 4},
+            {"title": "Erling Haaland", "views": 2900000, "rank": 5},
+            {"title": "Zlatan Ibrahimović", "views": 1500000, "rank": 6},
+            {"title": "Luka Modrić", "views": 890000, "rank": 7},
+            {"title": "Kevin De Bruyne", "views": 780000, "rank": 8}
+          ],
+          "entity_count": 142
+        },
+        {
+          "name": "Basketball players",
+          "value": 1,
+          "_expandable": true,
+          "entities": [
+            {"title": "LeBron James", "views": 8500000, "rank": 1},
+            {"title": "Stephen Curry", "views": 3200000, "rank": 2},
+            {"title": "Michael Jordan", "views": 2800000, "rank": 3},
+            {"title": "Giannis Antetokounmpo", "views": 1900000, "rank": 4},
+            {"title": "Luka Dončić", "views": 1200000, "rank": 5}
+          ],
+          "entity_count": 89
+        },
+        {
+          "name": "Tennis players",
+          "value": 1,
+          "_expandable": true,
+          "entities": [
+            {"title": "Roger Federer", "views": 2100000, "rank": 1},
+            {"title": "Rafael Nadal", "views": 1900000, "rank": 2},
+            {"title": "Novak Djokovic", "views": 1800000, "rank": 3},
+            {"title": "Serena Williams", "views": 1500000, "rank": 4}
+          ],
+          "entity_count": 56
+        }
+      ],
+      "entity_count": 3
+    },
+    {
+      "name": "Music",
+      "value": 1,
+      "children": [
+        {
+          "name": "Pop singers",
+          "value": 1,
+          "_expandable": true,
+          "entities": [
+            {"title": "Taylor Swift", "views": 15200000, "rank": 1},
+            {"title": "Beyoncé", "views": 8900000, "rank": 2},
+            {"title": "Ariana Grande", "views": 6500000, "rank": 3},
+            {"title": "Billie Eilish", "views": 4200000, "rank": 4},
+            {"title": "Dua Lipa", "views": 3100000, "rank": 5},
+            {"title": "Ed Sheeran", "views": 2800000, "rank": 6}
+          ],
+          "entity_count": 234
+        },
+        {
+          "name": "Rock bands",
+          "value": 1,
+          "_expandable": true,
+          "entities": [
+            {"title": "Queen (band)", "views": 3500000, "rank": 1},
+            {"title": "The Beatles", "views": 3200000, "rank": 2},
+            {"title": "Nirvana (band)", "views": 2100000, "rank": 3},
+            {"title": "Led Zeppelin", "views": 1800000, "rank": 4}
+          ],
+          "entity_count": 167
+        }
+      ],
+      "entity_count": 2
+    },
+    {
+      "name": "Technology",
+      "value": 1,
+      "children": [
+        {
+          "name": "Programming languages",
+          "value": 1,
+          "_expandable": true,
+          "entities": [
+            {"title": "Python (programming language)", "views": 2500000, "rank": 1},
+            {"title": "JavaScript", "views": 1800000, "rank": 2},
+            {"title": "Java (programming language)", "views": 1600000, "rank": 3},
+            {"title": "C++", "views": 1200000, "rank": 4},
+            {"title": "Rust (programming language)", "views": 890000, "rank": 5}
+          ],
+          "entity_count": 78
+        },
+        {
+          "name": "Tech companies",
+          "value": 1,
+          "_expandable": true,
+          "entities": [
+            {"title": "Apple Inc.", "views": 5200000, "rank": 1},
+            {"title": "Google", "views": 4800000, "rank": 2},
+            {"title": "Microsoft", "views": 4100000, "rank": 3},
+            {"title": "OpenAI", "views": 3500000, "rank": 4},
+            {"title": "Tesla, Inc.", "views": 3200000, "rank": 5}
+          ],
+          "entity_count": 156
+        }
+      ],
+      "entity_count": 2
+    }
+  ]
+}

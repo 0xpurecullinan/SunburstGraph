@@ -18,7 +18,7 @@ import requests
 CACHE_DIR = Path(__file__).parent / ".cache_wikipedia"
 USE_CACHE = True
 MAX_DEPTH = 3
-MAX_SUBCATS = 20
+MAX_SUBCATS = 500  # Fetch all (no artificial limit)
 MAX_WORKERS = 8  # Parallel request threads
 
 WIKIPEDIA_API = "https://en.wikipedia.org/w/api.php"
@@ -177,7 +177,7 @@ def main():
         "children": children
     }
     
-    output = Path(__file__).parent / "sunburst_data.json"
+    output = Path(__file__).parent / "sunburst_dataNOTOP20.json"
     output.write_text(json.dumps(sunburst_data, indent=2))
     
     elapsed = time.time() - start

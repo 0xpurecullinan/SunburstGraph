@@ -1,0 +1,43 @@
+{
+  "name": "Wikipedia",
+  "value": 1,
+  "children": [
+    {
+      "name": "Sports",
+      "value": 1,
+      "children": [
+        {"name": "Football players", "value": 1, "_expandable": true, "entities": [{"title": "Lionel Messi", "views": 12400000, "rank": 1}, {"title": "Cristiano Ronaldo", "views": 10500000, "rank": 2}], "entity_count": 142},
+        {"name": "Basketball players", "value": 1, "_expandable": true, "entities": [{"title": "LeBron James", "views": 8500000, "rank": 1}, {"title": "Stephen Curry", "views": 3200000, "rank": 2}], "entity_count": 89},
+        {"name": "Tennis players", "value": 1, "_expandable": true, "entities": [{"title": "Roger Federer", "views": 2100000, "rank": 1}], "entity_count": 56}
+      ]
+    },
+    {
+      "name": "Music",
+      "value": 1,
+      "children": [
+        {"name": "Pop singers", "value": 1, "_expandable": true, "entities": [{"title": "Taylor Swift", "views": 15200000, "rank": 1}, {"title": "Beyoncé", "views": 8900000, "rank": 2}], "entity_count": 234},
+        {"name": "Rock bands", "value": 1, "_expandable": true, "entities": [{"title": "Queen (band)", "views": 3500000, "rank": 1}, {"title": "The Beatles", "views": 3200000, "rank": 2}], "entity_count": 167},
+        {"name": "Classical composers", "value": 1, "_expandable": true, "entities": [{"title": "Wolfgang Amadeus Mozart", "views": 1800000, "rank": 1}], "entity_count": 45}
+      ]
+    },
+    {
+      "name": "Technology",
+      "value": 1,
+      "children": [
+        {"name": "Programming languages", "value": 1, "_expandable": true, "entities": [{"title": "Python (programming language)", "views": 2500000, "rank": 1}, {"title": "JavaScript", "views": 1800000, "rank": 2}], "entity_count": 78},
+        {"name": "Tech companies", "value": 1, "_expandable": true, "entities": [{"title": "Apple Inc.", "views": 5200000, "rank": 1}, {"title": "Google", "views": 4800000, "rank": 2}], "entity_count": 156},
+        {"name": "Video games", "value": 1, "_expandable": true, "entities": [{"title": "Minecraft", "views": 4500000, "rank": 1}], "entity_count": 312}
+      ]
+    },
+    {
+      "name": "Science",
+      "value": 1,
+      "children": [
+        {"name": "Physicists", "value": 1, "_expandable": true, "entities": [{"title": "Albert Einstein", "views": 3200000, "rank": 1}, {"title": "Isaac Newton", "views": 2100000, "rank": 2}], "entity_count": 67},
+        {"name": "Chemists", "value": 1, "_expandable": true, "entities": [{"title": "Marie Curie", "views": 1500000, "rank": 1}], "entity_count": 43},
+        {"name": "Biologists", "value": 1, "_expandable": true, "entities": [{"title": "Charles Darwin", "views": 1200000, "rank": 1}], "entity_count": 52},
+        {"name": "Astronomers", "value": 1, "_expandable": true, "entities": [{"title": "Galileo Galilei", "views": 980000, "rank": 1}], "entity_count": 38}
+      ]
+    }
+  ]
+}

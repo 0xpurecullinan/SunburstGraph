@@ -11,7 +11,7 @@
     'use strict';
 
     const CONFIG = {
-        dataUrl: '../backend/sunburst_data_filtered.json',
+        dataUrl: '../backend/sunburst_scroll_test.json',
         width: 928,
         MAX_VISIBLE_CHILDREN: 6,
         VISIBLE_DEPTH_RANGE: 3,
@@ -45,18 +45,24 @@
             initChart(data);
         } catch (error) {
             console.error('Error loading data:', error);
-            loadingEl.innerHTML = `
-                <p style="color: var(--text-secondary);">
-                    ⚠️ Failed to load data.<br>
-                    <small>Run: <code style="color: var(--accent-primary);">python backend/wikipedia_category_fetcher.py</code></small>
-                </p>
-            `;
+            if (loadingEl) {
+                loadingEl.innerHTML = `
+                    <p style="color: var(--text-secondary);">
+                        ⚠️ Failed to load data.<br>
+                        <small>Run: <code style="color: var(--accent-primary);">python backend/wikipedia_category_fetcher.py</code></small>
+                    </p>
+                `;
+            }
         }
     }
 
     function initChart(data) {
+        if (!chartContainer) {
+            console.error('Chart container element not found');
+            return;
+        }
         chartContainer.innerHTML = '';
-        loadingEl.classList.add('hidden');
+        loadingEl?.classList.add('hidden');
 
         const width = CONFIG.width;
         radius = width / 6;
@@ -176,7 +182,6 @@
 
         // Optimized scroll handler with RAF batching
         let lastScrollTime = 0;
-        let pendingScroll = null;
 
         svg.on("wheel", function(event) {
             event.preventDefault();
@@ -390,7 +395,11 @@
             .style("cursor", d => d.children ? "pointer" : "default")
             .style("transition", "filter 0.15s ease")
             .on("click", (event, d) => {
-                if (d.children) zoomTo(d);
+                if (d.children) {
+                    zoomTo(d);
+                } else if (d.data.entities && d.data.entities.length > 0) {
+                    showEntityPanel(d);
+                }
             })
             .on("mouseenter", function(event, d) {
                 hoveredNode = d;
@@ -592,9 +601,291 @@
     function updateScrollHint() {
         const hintEl = document.querySelector('.hint');
         if (hintEl) {
-            hintEl.innerHTML = 'Hover to see details<br><small style="opacity:0.7">⚡ Scroll on arcs to browse more</small>';
+            hintEl.innerHTML = 'Hover to see details<br><small style="opacity:0.7">⚡ Scroll on arcs to browse more | 📄 Click leaf categories for articles</small>';
         }
     }
+
+    // ========== Entity Panel Functions with Filtering ==========
+    
+    const entityPanel = document.getElementById('entity-panel');
+    const entityOverlay = document.getElementById('entity-overlay');
+    const entityPanelTitle = document.getElementById('entity-panel-title');
+    const entityPanelCount = document.getElementById('entity-panel-count');
+    const entityList = document.getElementById('entity-list');
+    const closeEntityBtn = document.getElementById('close-entity-panel');
+    const loadMoreBtn = document.getElementById('load-more-entities');
+    
+    // Filter controls
+    const filterMinViews = document.getElementById('filter-min-views');
+    const filterMinViewsLabel = document.getElementById('filter-min-views-label');
+    const filterSort = document.getElementById('filter-sort');
+    const filterLimit = document.getElementById('filter-limit');
+    const visibleCountEl = document.getElementById('visible-count');
+    const totalCountEl = document.getElementById('total-count');
+    
+    // Mode toggle buttons
+    const modeFilteredBtn = document.getElementById('mode-filtered');
+    const modeRawBtn = document.getElementById('mode-raw');
+    
+    let currentEntityNode = null;
+    let allEntities = [];  // Current entities to display (either filtered or raw)
+    let filteredEntities = [];  // After applying frontend filters
+    let filterMode = 'filtered';  // 'filtered' or 'raw'
+    
+    // View thresholds for the slider (exponential scale)
+    const VIEW_THRESHOLDS = [0, 1000, 10000, 100000, 500000, 1000000, 10000000];
+    const VIEW_LABELS = ['0', '1K', '10K', '100K', '500K', '1M', '10M'];
+
+    /**
+     * Format large numbers with K/M suffix
+     */
+    function formatViews(num) {
+        if (num >= 1000000) {
+            return (num / 1000000).toFixed(1) + 'M';
+        } else if (num >= 1000) {
+            return (num / 1000).toFixed(1) + 'K';
+        }
+        return num.toLocaleString();
+    }
+
+    /**
+     * Get rank badge class based on position
+     */
+    function getRankClass(rank) {
+        if (rank === 1) return 'gold';
+        if (rank === 2) return 'silver';
+        if (rank === 3) return 'bronze';
+        return '';
+    }
+
+    /**
+     * Create entity card HTML
+     */
+    function createEntityCard(entity, displayRank) {
+        const wikiUrl = `https://en.wikipedia.org/wiki/${encodeURIComponent(entity.title.replace(/ /g, '_'))}`;
+        const rankClass = getRankClass(displayRank);
+        
+        const card = document.createElement('a');
+        card.className = 'entity-card';
+        card.href = wikiUrl;
+        card.target = '_blank';
+        card.rel = 'noopener noreferrer';
+        
+        card.innerHTML = `
+            <div class="entity-rank ${rankClass}">${displayRank}</div>
+            <div class="entity-info">
+                <div class="entity-title">${escapeHtml(entity.title)}</div>
+                <div class="entity-views">${formatViews(entity.views)} views</div>
+            </div>
+            <span class="entity-link-icon">↗</span>
+        `;
+        
+        return card;
+    }
+
+    /**
+     * Escape HTML to prevent XSS
+     */
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    /**
+     * Apply filters and sorting to entities
+     */
+    function applyFilters() {
+        if (!allEntities.length) return [];
+        
+        // Get filter values
+        const minViewsIdx = filterMinViews ? parseInt(filterMinViews.value, 10) : 0;
+        const minViews = VIEW_THRESHOLDS[minViewsIdx] || 0;
+        const sortBy = filterSort ? filterSort.value : 'views-desc';
+        const limit = filterLimit ? parseInt(filterLimit.value, 10) : 50;
+        
+        // Update label
+        if (filterMinViewsLabel) {
+            filterMinViewsLabel.textContent = VIEW_LABELS[minViewsIdx] || '0';
+        }
+        
+        // Filter by min views
+        let result = allEntities.filter(e => e.views >= minViews);
+        
+        // Sort
+        switch (sortBy) {
+            case 'views-desc':
+                result.sort((a, b) => b.views - a.views);
+                break;
+            case 'views-asc':
+                result.sort((a, b) => a.views - b.views);
+                break;
+            case 'name-asc':
+                result.sort((a, b) => a.title.localeCompare(b.title));
+                break;
+            case 'name-desc':
+                result.sort((a, b) => b.title.localeCompare(a.title));
+                break;
+        }
+        
+        // Apply limit (100 means show all)
+        if (limit < 100) {
+            result = result.slice(0, limit);
+        }
+        
+        return result;
+    }
+
+    /**
+     * Render filtered entities to the list
+     */
+    function renderFilteredEntities() {
+        if (!entityList) return;
+        
+        filteredEntities = applyFilters();
+        entityList.innerHTML = '';
+        
+        // Update stats
+        if (visibleCountEl) visibleCountEl.textContent = filteredEntities.length;
+        if (totalCountEl) totalCountEl.textContent = allEntities.length;
+        
+        // Render cards with new ranking
+        filteredEntities.forEach((entity, index) => {
+            const card = createEntityCard(entity, index + 1);
+            entityList.appendChild(card);
+        });
+        
+        // Hide load more button (we show all filtered at once)
+        if (loadMoreBtn) {
+            loadMoreBtn.style.display = 'none';
+        }
+    }
+
+    /**
+     * Load entities based on current filter mode
+     */
+    function loadEntitiesForMode() {
+        if (!currentEntityNode) return;
+        
+        const data = currentEntityNode.data;
+        
+        // Check if both filtered and raw data are available
+        if (filterMode === 'raw' && data.entities_raw) {
+            allEntities = [...data.entities_raw];
+        } else {
+            // Default to filtered entities or fall back to entities
+            allEntities = [...(data.entities || [])];
+        }
+        
+        // Update button states
+        if (modeFilteredBtn) modeFilteredBtn.classList.toggle('active', filterMode === 'filtered');
+        if (modeRawBtn) modeRawBtn.classList.toggle('active', filterMode === 'raw');
+        
+        // Show indicator if raw mode but no raw data
+        if (filterMode === 'raw' && !data.entities_raw) {
+            if (entityPanelCount) {
+                entityPanelCount.textContent += ' (raw data not available)';
+            }
+        }
+        
+        renderFilteredEntities();
+    }
+
+    /**
+     * Show entity panel for a node
+     */
+    function showEntityPanel(node) {
+        if (!entityPanel || !node.data.entities) return;
+        
+        currentEntityNode = node;
+        filterMode = 'filtered';  // Reset to filtered mode
+        
+        // Load appropriate entities
+        loadEntitiesForMode();
+        
+        // Update header
+        if (entityPanelTitle) {
+            entityPanelTitle.textContent = node.data.name;
+        }
+        if (entityPanelCount) {
+            const count = node.data.entity_count || node.data.entities.length;
+            const rawCount = node.data.entities_raw ? ` / ${node.data.entities_raw.length} raw` : '';
+            entityPanelCount.textContent = `${count} filtered${rawCount} articles`;
+        }
+        
+        // Reset filters to defaults
+        if (filterMinViews) filterMinViews.value = 0;
+        if (filterMinViewsLabel) filterMinViewsLabel.textContent = '0';
+        if (filterSort) filterSort.value = 'views-desc';
+        if (filterLimit) filterLimit.value = '50';
+        
+        // Render entities
+        renderFilteredEntities();
+        
+        // Show panel with animation
+        entityPanel.classList.add('open');
+        if (entityOverlay) {
+            entityOverlay.classList.add('visible');
+        }
+    }
+
+    /**
+     * Hide entity panel
+     */
+    function hideEntityPanel() {
+        if (entityPanel) {
+            entityPanel.classList.remove('open');
+        }
+        if (entityOverlay) {
+            entityOverlay.classList.remove('visible');
+        }
+        currentEntityNode = null;
+        allEntities = [];
+        filteredEntities = [];
+    }
+
+    // Event listeners for entity panel
+    if (closeEntityBtn) {
+        closeEntityBtn.addEventListener('click', hideEntityPanel);
+    }
+    if (entityOverlay) {
+        entityOverlay.addEventListener('click', hideEntityPanel);
+    }
+    if (loadMoreBtn) {
+        loadMoreBtn.addEventListener('click', renderFilteredEntities);
+    }
+    
+    // Filter change handlers
+    if (filterMinViews) {
+        filterMinViews.addEventListener('input', renderFilteredEntities);
+    }
+    if (filterSort) {
+        filterSort.addEventListener('change', renderFilteredEntities);
+    }
+    if (filterLimit) {
+        filterLimit.addEventListener('change', renderFilteredEntities);
+    }
+    
+    // Mode toggle handlers
+    if (modeFilteredBtn) {
+        modeFilteredBtn.addEventListener('click', () => {
+            filterMode = 'filtered';
+            loadEntitiesForMode();
+        });
+    }
+    if (modeRawBtn) {
+        modeRawBtn.addEventListener('click', () => {
+            filterMode = 'raw';
+            loadEntitiesForMode();
+        });
+    }
+    
+    // Close on Escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            hideEntityPanel();
+        }
+    });
 
     document.addEventListener('DOMContentLoaded', loadData);
 })();

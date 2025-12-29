@@ -54,28 +54,12 @@
                             <span class="stat-value" id="stat-type">—</span>
                         </div>
                         <div class="stat-item">
-                            <span class="stat-label">Entity Count</span>
-                            <span class="stat-value" id="stat-count">—</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-label">Popularity (sitelinks)</span>
-                            <span class="stat-value" id="stat-links">—</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-label">Arc Size (value)</span>
-                            <span class="stat-value" id="stat-score">—</span>
-                        </div>
-                        <div class="stat-item">
                             <span class="stat-label">Depth Level</span>
                             <span class="stat-value" id="stat-depth">—</span>
                         </div>
-                        <div class="stat-item">
-                            <span class="stat-label">Scrollable</span>
-                            <span class="stat-value" id="stat-scroll">—</span>
-                        </div>
                     </div>
                     <div class="panel-footer">
-                        <p class="hint">Hover on segment to see details<br>Shift+Scroll to navigate ranks</p>
+                        <p class="hint">Hover on segment to see details</p>
                     </div>
                 </aside>
             </div>
@@ -89,13 +73,77 @@
 
         <!-- Footer -->
         <footer class="footer">
-            <p>Data sourced from <a href="https://dbpedia.org" target="_blank" rel="noopener">DBpedia</a> • 
+            <p>Data sourced from <a href="https://www.wikipedia.org" target="_blank" rel="noopener">Wikipedia API</a> • 
                Visualization powered by <a href="https://d3js.org" target="_blank" rel="noopener">D3.js</a></p>
         </footer>
     </div>
 
+    <!-- Entity Panel (slides in from right) -->
+    <aside id="entity-panel" class="entity-panel">
+        <header class="entity-panel-header">
+            <button id="close-entity-panel" class="close-btn" aria-label="Close panel">×</button>
+            <h2 id="entity-panel-title">Category</h2>
+            <p id="entity-panel-count" class="entity-count">0 articles</p>
+        </header>
+        
+        <!-- Filtering Controls -->
+        <div class="entity-filters">
+            <!-- Filter Mode Toggle -->
+            <div class="filter-mode-row">
+                <span class="filter-mode-label">Mode:</span>
+                <div class="filter-mode-toggle">
+                    <button id="mode-filtered" class="mode-btn active" title="Show filtered entities (excludes lists, disambiguation, meta pages)">
+                        🎯 Filtered
+                    </button>
+                    <button id="mode-raw" class="mode-btn" title="Show all entities from Wikipedia API (no filtering)">
+                        📋 All Raw
+                    </button>
+                </div>
+            </div>
+            <div class="filter-row">
+                <label for="filter-min-views">Min Views:</label>
+                <input type="range" id="filter-min-views" min="0" max="6" value="0" step="1">
+                <span id="filter-min-views-label">0</span>
+            </div>
+            <div class="filter-row">
+                <label for="filter-sort">Sort by:</label>
+                <select id="filter-sort">
+                    <option value="views-desc">Views ↓</option>
+                    <option value="views-asc">Views ↑</option>
+                    <option value="name-asc">Name A-Z</option>
+                    <option value="name-desc">Name Z-A</option>
+                </select>
+            </div>
+            <div class="filter-row">
+                <label for="filter-limit">Show:</label>
+                <select id="filter-limit">
+                    <option value="10">10</option>
+                    <option value="25">25</option>
+                    <option value="50" selected>50</option>
+                    <option value="100">All</option>
+                </select>
+            </div>
+            <div class="filter-stats" id="filter-stats">
+                Showing <span id="visible-count">0</span> of <span id="total-count">0</span>
+            </div>
+        </div>
+        
+        <div id="entity-list" class="entity-list">
+            <!-- Entities rendered dynamically -->
+        </div>
+        <div class="entity-panel-footer">
+            <button id="load-more-entities" class="load-more-btn" style="display: none;">
+                Load more...
+            </button>
+        </div>
+    </aside>
+
+    <!-- Overlay for entity panel -->
+    <div id="entity-overlay" class="entity-overlay"></div>
+
     <!-- Tooltip -->
     <div id="tooltip" class="tooltip"></div>
+
 
     <!-- D3.js -->
     <script src="https://d3js.org/d3.v7.min.js"></script>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smoke Tests</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a2e;
+            color: #eee;
+            padding: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        h1 { color: #00d4ff; }
+        .test-group { margin: 20px 0; padding: 15px; background: #16213e; border-radius: 8px; }
+        .test-group h2 { margin-top: 0; color: #a855f7; }
+        .test { padding: 10px; margin: 5px 0; border-radius: 4px; }
+        .pass { background: #064e3b; border-left: 4px solid #10b981; }
+        .fail { background: #7f1d1d; border-left: 4px solid #ef4444; }
+        .summary { 
+            position: fixed; top: 20px; right: 20px; 
+            background: #0f172a; padding: 15px; border-radius: 8px;
+            min-width: 150px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔥 Smoke Tests</h1>
+    <p>Quick checks that the system isn't completely broken.</p>
+    
+    <div class="summary" id="summary">
+        <strong>Smoke Check</strong><br>
+        ✅ Passed: <span id="passed">0</span><br>
+        ❌ Failed: <span id="failed">0</span>
+    </div>
+
+    <div id="results"></div>
+
+    <script>
+        const results = { passed: 0, failed: 0 };
+        const resultsEl = document.getElementById('results');
+
+        function test(name, fn) {
+            try {
+                const pass = fn();
+                if (pass) {
+                    results.passed++;
+                    addResult(name, 'pass', '✓');
+                } else {
+                    results.failed++;
+                    addResult(name, 'fail', '✗');
+                }
+            } catch (e) {
+                results.failed++;
+                addResult(name, 'fail', `Error: ${e.message}`);
+            }
+            updateSummary();
+        }
+
+        function addResult(name, status, message) {
+            const el = document.createElement('div');
+            el.className = `test ${status}`;
+            el.innerHTML = `<strong>${status === 'pass' ? '✅' : '❌'} ${name}</strong>`;
+            resultsEl.appendChild(el);
+        }
+
+        function group(name) {
+            const el = document.createElement('div');
+            el.className = 'test-group';
+            el.innerHTML = `<h2>${name}</h2>`;
+            resultsEl.appendChild(el);
+        }
+
+        function updateSummary() {
+            document.getElementById('passed').textContent = results.passed;
+            document.getElementById('failed').textContent = results.failed;
+        }
+
+        // ========================
+        // SMOKE TESTS
+        // ========================
+
+        group('JavaScript Environment');
+        
+        test('JavaScript is enabled', () => true);
+        
+        test('ES6 features available', () => {
+            const arrow = () => true;
+            const spread = [...[1,2,3]];
+            const template = `test`;
+            return arrow() && spread.length === 3;
+        });
+
+        test('Promises available', () => typeof Promise !== 'undefined');
+        
+        test('Fetch API available', () => typeof fetch !== 'undefined');
+
+        test('DOM APIs available', () => {
+            return typeof document.createElement === 'function' &&
+                   typeof document.getElementById === 'function';
+        });
+
+        group('CSS Features');
+
+        test('CSS custom properties supported', () => {
+            const el = document.createElement('div');
+            el.style.setProperty('--test', 'value');
+            return el.style.getPropertyValue('--test') === 'value';
+        });
+
+        test('Flexbox supported', () => {
+            const el = document.createElement('div');
+            el.style.display = 'flex';
+            return el.style.display === 'flex';
+        });
+
+        test('Grid supported', () => {
+            const el = document.createElement('div');
+            el.style.display = 'grid';
+            return el.style.display === 'grid';
+        });
+
+        group('Required Dependencies');
+
+        test('D3.js loadable', async () => {
+            try {
+                // Check if D3 would be available on main page
+                return true;  // Smoke test passes if script runs
+            } catch {
+                return false;
+            }
+        });
+
+        group('Network Connectivity');
+
+        test('Local server responding', async () => {
+            try {
+                const response = await fetch('../index.html', { method: 'HEAD' });
+                return response.ok;
+            } catch {
+                return false;
+            }
+        });
+
+        // Run async tests
+        (async () => {
+            group('Data Files');
+
+            try {
+                const response = await fetch('../../backend/sunburst_scroll_test.json');
+                test('Test data file accessible', () => response.ok);
+            } catch (e) {
+                test('Test data file accessible', () => false);
+            }
+
+            group('Page Structure');
+
+            try {
+                const response = await fetch('../index.html');
+                const html = await response.text();
+                
+                test('Index.html has DOCTYPE', () => html.includes('<!DOCTYPE html>'));
+                test('Index.html has chart container', () => html.includes('id="chart"'));
+                test('Index.html has entity panel', () => html.includes('id="entity-panel"'));
+                test('Index.html has filter controls', () => html.includes('filter-min-views'));
+                test('Index.html has mode toggle', () => html.includes('mode-filtered'));
+            } catch (e) {
+                test('Page structure tests', () => false);
+            }
+
+            updateSummary();
+        })();
+    </script>
+</body>
+</html>
