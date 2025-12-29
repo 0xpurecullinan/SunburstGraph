@@ -83,10 +83,20 @@ def fetch_subcategories(category_name: str) -> list[str]:
         return []
 
 
-def build_tree_parallel(root_name: str, depth: int = 0) -> dict:
+# Global set to track visited categories (prevents cycles and duplicates)
+visited_categories = set()
+
+
+def build_tree_parallel(root_name: str, depth: int = 0) -> dict | None:
     """
     Build category tree with parallel fetching at each level.
+    Skips already-visited categories to prevent duplicates and cycles.
     """
+    # Cycle/duplicate detection
+    if root_name in visited_categories:
+        return None  # Skip - already processed via another path
+    
+    visited_categories.add(root_name)
     node = {"name": root_name, "value": 1}
     
     if depth >= MAX_DEPTH:
@@ -106,20 +116,30 @@ def build_tree_parallel(root_name: str, depth: int = 0) -> dict:
                 executor.submit(build_tree_parallel, name, depth + 1): name 
                 for name in subcats
             }
-            node["children"] = []
+            children = []
             for future in as_completed(futures):
                 try:
-                    node["children"].append(future.result())
+                    result = future.result()
+                    if result is not None:  # Skip None (duplicates)
+                        children.append(result)
                 except Exception as e:
                     print(f"⚠️ {futures[future]}: {e}")
+            node["children"] = children if children else None
     else:
-        # Last level - simple iteration
-        node["children"] = [
-            {"name": name, "value": 1, "_expandable": True} 
-            for name in subcats
-        ]
+        # Last level - simple iteration, still check for duplicates
+        children = []
+        for name in subcats:
+            if name not in visited_categories:
+                visited_categories.add(name)
+                children.append({"name": name, "value": 1, "_expandable": True})
+        node["children"] = children if children else None
+    
+    # Remove empty children key
+    if not node.get("children"):
+        node.pop("children", None)
     
     return node
+
 
 
 def count_nodes(node: dict) -> int:
@@ -132,6 +152,9 @@ def count_nodes(node: dict) -> int:
 
 def main():
     """Build category tree from Wikipedia."""
+    global visited_categories
+    visited_categories.clear()  # Reset for fresh run
+    
     start = time.time()
     
     # The 13 main categories from Wikipedia:Contents/Categories
@@ -152,10 +175,11 @@ def main():
         "Reference_works",
     ]
     
-    print("🌐 Wikipedia Category Fetcher (Optimized)")
+    print("🌐 Wikipedia Category Fetcher (Deduplicated)")
     print("=" * 50)
     print(f"Roots: {len(ROOT_CATEGORIES)} main categories | Depth: {MAX_DEPTH} | Workers: {MAX_WORKERS}")
     print()
+
     
     # Build trees for each root category in parallel
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
@@ -182,9 +206,12 @@ def main():
     
     elapsed = time.time() - start
     node_count = count_nodes(sunburst_data)
+    unique_count = len(visited_categories)
     
     print(f"\n{'=' * 50}")
-    print(f"🎉 Done! {node_count} categories in {elapsed:.1f}s")
+    print(f"🎉 Done! {node_count} nodes in tree")
+    print(f"📊 {unique_count} unique categories (duplicates prevented)")
+    print(f"⏱️  Completed in {elapsed:.1f}s")
     print(f"📄 Saved to {output.name}")
 
 
