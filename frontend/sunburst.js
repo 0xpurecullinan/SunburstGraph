@@ -11,12 +11,12 @@
     'use strict';
 
     const CONFIG = {
-        dataUrl: '../backend/sunburst_scroll_test.json',
+        dataUrl: '../backend/sunburst_data_with_entities.json',
         width: 928,
         MAX_VISIBLE_CHILDREN: 6,
-        VISIBLE_DEPTH_RANGE: 3,
+        VISIBLE_DEPTH_RANGE: 2,
         SCROLL_THROTTLE_MS: 30,      // Faster scroll response
-        ANIMATION_DURATION: 750,
+        ANIMATION_DURATION: 350,  // Reduced from 750ms for snappier UX
     };
 
     // DOM elements
@@ -36,6 +36,37 @@
     let colorScale = null;
     let hoveredNode = null;
     let rafPending = false;
+    
+    // Performance: Cache for getDisplayPosition results
+    let displayPositionCache = new Map();
+    
+    /**
+     * Clear the display position cache (call on zoom/scroll)
+     */
+    function clearDisplayCache() {
+        displayPositionCache.clear();
+    }
+    
+    /**
+     * OPTIMIZED: Get descendants of a node up to maxDepth (avoids iterating all 13K nodes)
+     */
+    function descendantsOf(node, maxDepth = Infinity) {
+        const result = [];
+        const targetMaxDepth = node.depth + maxDepth;
+        
+        function traverse(n) {
+            if (n.depth > targetMaxDepth) return;
+            result.push(n);
+            if (n.children) {
+                for (const child of n.children) {
+                    traverse(child);
+                }
+            }
+        }
+        
+        traverse(node);
+        return result;
+    }
 
     async function loadData() {
         try {
@@ -101,40 +132,9 @@
             .style("height", "auto")
             .style("will-change", "transform");
 
-        // Define filters for glow effects
+        // Glow filters removed for performance
         const defs = svg.append("defs");
-        
-        // Glow filter for hover
-        const glowFilter = defs.append("filter")
-            .attr("id", "glow")
-            .attr("x", "-50%")
-            .attr("y", "-50%")
-            .attr("width", "200%")
-            .attr("height", "200%");
-        glowFilter.append("feGaussianBlur")
-            .attr("stdDeviation", "3")
-            .attr("result", "blur");
-        glowFilter.append("feMerge")
-            .selectAll("feMergeNode")
-            .data(["blur", "SourceGraphic"])
-            .join("feMergeNode")
-            .attr("in", d => d);
-
-        // Scrollable indicator glow
-        const scrollGlow = defs.append("filter")
-            .attr("id", "scroll-glow")
-            .attr("x", "-20%")
-            .attr("y", "-20%")
-            .attr("width", "140%")
-            .attr("height", "140%");
-        scrollGlow.append("feGaussianBlur")
-            .attr("stdDeviation", "2")
-            .attr("result", "blur");
-        scrollGlow.append("feMerge")
-            .selectAll("feMergeNode")
-            .data(["blur", "SourceGraphic"])
-            .join("feMergeNode")
-            .attr("in", d => d);
+        // indicatorGroup = svg.append("g").attr("class", "indicators");
 
         // Layer order: indicators (bottom) → arcs → labels (top)
         indicatorGroup = svg.append("g").attr("class", "indicators");
@@ -199,7 +199,9 @@
             const newOffset = ((currentOffset + delta) % childCount + childCount) % childCount;
             
             parentScrollOffsets.set(parent._id, newOffset);
-            scheduleRender();
+            clearDisplayCache();  // Invalidate cache on scroll
+            // Render immediately without transition for scroll
+            renderVisible(true); 
         });
 
         renderVisible();
@@ -244,16 +246,14 @@
         
         const targetDepth = focusDepth + relativeDepth;
         
-        let candidates = [];
-        root.each(d => {
+        // OPTIMIZED: Only iterate descendants of currentFocus instead of all 13K nodes
+        const candidates = [];
+        const focusDescendants = descendantsOf(currentFocus, CONFIG.VISIBLE_DEPTH_RANGE + 1);
+        for (const d of focusDescendants) {
             if (d.depth === targetDepth - 1 && d.children) {
-                let node = d;
-                while (node && node !== currentFocus) node = node.parent;
-                if (node === currentFocus) {
-                    candidates.push(d);
-                }
+                candidates.push(d);
             }
-        });
+        }
         
         for (const parent of candidates) {
             const displayPos = getDisplayPosition(parent);
@@ -286,30 +286,44 @@
     }
 
     function getDisplayPosition(node) {
+        // Check cache first
+        const cached = displayPositionCache.get(node._id);
+        if (cached !== undefined) {
+            return cached;
+        }
+        
+        let result;
+        
         if (node === currentFocus || !node.parent) {
-            return node.current;
+            result = node.current;
+        } else {
+            const parent = node.parent;
+            const visibleSiblings = getVisibleChildren(parent);
+            const siblingIndex = visibleSiblings.indexOf(node);
+            
+            if (siblingIndex === -1) {
+                result = null;
+            } else {
+                const parentPos = getDisplayPosition(parent);
+                if (!parentPos) {
+                    result = null;
+                } else {
+                    const parentSpan = parentPos.x1 - parentPos.x0;
+                    const childSpan = parentSpan / visibleSiblings.length;
+                    
+                    result = {
+                        x0: parentPos.x0 + siblingIndex * childSpan,
+                        x1: parentPos.x0 + (siblingIndex + 1) * childSpan,
+                        y0: node.current.y0,
+                        y1: node.current.y1,
+                    };
+                }
+            }
         }
         
-        const parent = node.parent;
-        const visibleSiblings = getVisibleChildren(parent);
-        const siblingIndex = visibleSiblings.indexOf(node);
-        
-        if (siblingIndex === -1) {
-            return null;
-        }
-        
-        const parentPos = getDisplayPosition(parent);
-        if (!parentPos) return null;
-        
-        const parentSpan = parentPos.x1 - parentPos.x0;
-        const childSpan = parentSpan / visibleSiblings.length;
-        
-        return {
-            x0: parentPos.x0 + siblingIndex * childSpan,
-            x1: parentPos.x0 + (siblingIndex + 1) * childSpan,
-            y0: node.current.y0,
-            y1: node.current.y1,
-        };
+        // Cache the result
+        displayPositionCache.set(node._id, result);
+        return result;
     }
 
     function getVisibleNodes() {
@@ -361,7 +375,7 @@
         };
     }
 
-    function renderVisible() {
+    function renderVisible(skipTransition = false) {
         const visibleNodes = getVisibleNodes();
         
         const arc = d3.arc()
@@ -382,11 +396,8 @@
         const paths = pathGroup.selectAll("path")
             .data(visibleNodes, d => d._id);
 
-        paths.exit()
-            .transition()
-            .duration(150)
-            .attr("fill-opacity", 0)
-            .remove();
+        // Instant removal for snappy clicks (removed 150ms fade delay)
+        paths.exit().remove();
 
         const entering = paths.enter()
             .append("path")
@@ -404,23 +415,30 @@
             .on("mouseenter", function(event, d) {
                 hoveredNode = d;
                 d3.select(this)
-                    .attr("fill", d._hoverColor)
-                    .attr("filter", "url(#glow)");
+                    .attr("fill", d._hoverColor);
+                    // .attr("filter", "url(#glow)"); // Removed for performance
                 updateInfoPanel(d);
             })
             .on("mouseleave", function(event, d) {
                 hoveredNode = null;
                 d3.select(this)
-                    .attr("fill", d._color)
-                    .attr("filter", null);
+                    .attr("fill", d._color);
+                    // .attr("filter", null);
                 updateInfoPanel(null);
             });
 
-        entering.merge(paths)
-            .attr("d", arc)
-            .transition()
-            .duration(150)
-            .attr("fill-opacity", d => d.children ? 0.7 : 0.5);
+        const updateSelection = entering.merge(paths)
+            .attr("d", arc);
+
+        if (skipTransition) {
+            updateSelection
+                .attr("fill-opacity", d => d.children ? 0.7 : 0.5);
+        } else {
+            updateSelection
+                .transition()
+                .duration(150)
+                .attr("fill-opacity", d => d.children ? 0.7 : 0.5);
+        }
 
         // Update tooltips
         entering.append("title")
@@ -491,8 +509,8 @@
             .attr("class", "progress-arc")
             .attr("fill", "none")
             .attr("stroke", "rgba(99, 102, 241, 0.6)")
-            .attr("stroke-width", 2)
-            .attr("filter", "url(#scroll-glow)");
+            .attr("stroke-width", 2);
+            // .attr("filter", "url(#scroll-glow)"); // Removed for performance
         
         // Update progress arcs
         entering.merge(indicators).select(".progress-arc")
@@ -524,27 +542,48 @@
 
     function zoomTo(target) {
         currentFocus = target;
+        clearDisplayCache();  // Invalidate cache on zoom
         
-        root.each(d => {
+        // OPTIMIZED: Only calculate targets for descendants of target (not all 13K nodes)
+        const maxRelativeDepth = CONFIG.VISIBLE_DEPTH_RANGE + 2;
+        const targetDescendants = descendantsOf(target, maxRelativeDepth);
+        
+        // Also need to update ancestors for proper transitions
+        let ancestor = target.parent;
+        while (ancestor) {
+            targetDescendants.push(ancestor);
+            ancestor = ancestor.parent;
+        }
+        
+        for (const d of targetDescendants) {
             d.target = {
                 x0: Math.max(0, Math.min(1, (d.x0 - target.x0) / (target.x1 - target.x0))) * 2 * Math.PI,
                 x1: Math.max(0, Math.min(1, (d.x1 - target.x0) / (target.x1 - target.x0))) * 2 * Math.PI,
                 y0: Math.max(0, d.y0 - target.depth),
                 y1: Math.max(0, d.y1 - target.depth)
             };
-        });
+        }
 
         parentScrollOffsets.clear();
 
         const t = svg.transition().duration(CONFIG.ANIMATION_DURATION);
 
         t.on("end", () => {
-            root.each(d => d.current = d.target);
+            // OPTIMIZED: Only update current for processed nodes
+            for (const d of targetDescendants) {
+                if (d.target) {
+                    d.current = d.target;
+                }
+            }
+            clearDisplayCache();  // Clear again after transition completes
             renderVisible();
         });
 
-        updateBreadcrumb(target);
-        updateScrollHint();
+        // OPTIMIZED: Batch DOM updates in next frame
+        requestAnimationFrame(() => {
+            updateBreadcrumb(target);
+            updateScrollHint();
+        });
     }
 
     function updateInfoPanel(node) {
