@@ -297,6 +297,7 @@
             .attr("pointer-events", "none")
             .text("↑ Zoom out");
 
+
         // Optimized scroll handler with RAF batching
         let lastScrollTime = 0;
 

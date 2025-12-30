@@ -62,14 +62,15 @@ async def get_subcategories(category_name: str, limit: int = 500) -> list[dict]:
         "format": "json"
     }
     
-    async with aiohttp.ClientSession() as session:
-        async with session.get(
-            WIKIPEDIA_API, 
-            params=params,
-            headers={"User-Agent": USER_AGENT},
-            timeout=aiohttp.ClientTimeout(total=15)
-        ) as resp:
-            data = await resp.json()
+    try:
+        async with aiohttp.ClientSession() as session:
+            async with session.get(
+                WIKIPEDIA_API, 
+                params=params,
+                headers={"User-Agent": USER_AGENT},
+                timeout=aiohttp.ClientTimeout(total=15)
+            ) as resp:
+                data = await resp.json()
     except Exception as e:
         print(f"❌ Error in get_subcategories for {category_name}: {e}")
         import traceback

@@ -183,15 +183,30 @@ async def _fetch_articles_async(session, category: str) -> list[str]:
         "cmtitle": f"Category:{category}", "cmtype": "page",
         "cmlimit": 500, "format": "json"
     }
+    
+    items = []
     try:
-        async with session.get(WIKIPEDIA_API, params=params) as r:
-            if r.status == 200:
-                data = await r.json()
-                items = [m["title"] for m in data.get("query", {}).get("categorymembers", [])]
-                cache_set(key, {"items": items})
-                return items
-    except Exception:
-        pass
+        while True:
+            async with session.get(WIKIPEDIA_API, params=params) as r:
+                if r.status == 200:
+                    data = await r.json()
+                    pages = data.get("query", {}).get("categorymembers", [])
+                    items.extend([m["title"] for m in pages])
+                    
+                    # Pagination - stop if we have enough for sampling or no more
+                    max_needed = config.max_entities * config.sample_multiplier
+                    if "continue" not in data or len(items) >= max_needed:
+                        break
+                    params["cmcontinue"] = data["continue"]["cmcontinue"]
+                else:
+                    break
+        
+        if items:
+            cache_set(key, {"items": items})
+            return items
+    except Exception as e:
+        if config.debug:
+            print(f"Error fetching articles for {category}: {e}")
     return []
 
 
@@ -394,18 +409,42 @@ async def _enrich_node_async(node: dict, pbar=None) -> int:
 
 
 async def _enrich_tree_async(tree: dict) -> dict:
-    """Enrich entire tree (async)."""
-    total = _count_leaves(tree)
-    print(f"\n🔍 Enriching {total} categories...")
+    """Enrich entire tree (async with parallel processing)."""
+    # 1. Collect all leaf nodes
+    leaves = []
+    def collect(node):
+        is_leaf = not node.get("children") or node.get("_expandable")
+        if is_leaf and node.get("name"):
+            leaves.append(node)
+        for child in node.get("children", []):
+            collect(child)
+    
+    collect(tree)
+    total = len(leaves)
+    print(f"\n🔍 Enriching {total} categories in parallel...")
+    
+    # 2. Process in batches to avoid overwhelming the API
+    sem = asyncio.Semaphore(5) # Process 5 categories concurrently
+    
+    async def process_leaf(node, pbar=None):
+        async with sem:
+            entities = await get_entities_async(node["name"])
+            if entities:
+                node["entities"] = entities
+                node["entity_count"] = len(entities)
+            if pbar:
+                pbar.update(1)
     
     start = time.time()
     if HAS_TQDM:
         with tqdm(total=total, desc="Processing") as pbar:
-            count = await _enrich_node_async(tree, pbar)
+            tasks = [process_leaf(leaf, pbar) for leaf in leaves]
+            await asyncio.gather(*tasks)
     else:
-        count = await _enrich_node_async(tree)
+        tasks = [process_leaf(leaf) for leaf in leaves]
+        await asyncio.gather(*tasks)
     
-    print(f"✅ Enriched {count} categories in {time.time() - start:.1f}s")
+    print(f"✅ Enriched tree in {time.time() - start:.1f}s")
     return tree
 
 

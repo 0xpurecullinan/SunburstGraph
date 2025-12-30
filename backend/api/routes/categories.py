@@ -7,6 +7,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from ..services.wikipedia import get_subcategories
+from ...entity_fetcher import get_entities_async
 
 router = APIRouter()
 
@@ -64,6 +65,22 @@ async def get_category_children(category_name: str, limit: int = 100):
             "category": category_name,
             "children": children,
             "total": len(children)
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/{category_name}/articles")
+async def get_category_articles(category_name: str, limit: int = 50):
+    """
+    Get top articles (entities) in a category, ranked by popularity.
+    """
+    try:
+        entities = await get_entities_async(category_name, limit=limit)
+        return {
+            "category": category_name,
+            "articles": entities,
+            "total": len(entities)
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
