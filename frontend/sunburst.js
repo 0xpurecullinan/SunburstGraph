@@ -47,6 +47,114 @@
         displayPositionCache.clear();
     }
     
+    // ===== API CLIENT FOR LAZY LOADING =====
+    const API_BASE = '/api/categories';
+    
+    /**
+     * Fetch subcategories for a category from the API
+     */
+    async function fetchCategoryChildren(categoryName) {
+        try {
+            const resp = await fetch(`${API_BASE}/${encodeURIComponent(categoryName)}/children`);
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            return await resp.json();
+        } catch (e) {
+            console.error(`Failed to fetch children for ${categoryName}:`, e);
+            return null;
+        }
+    }
+    
+    /**
+     * Fetch articles in a category from the API
+     */
+    async function fetchCategoryArticles(categoryName, limit = 50, offset = 0) {
+        try {
+            const resp = await fetch(`${API_BASE}/${encodeURIComponent(categoryName)}/articles?limit=${limit}&offset=${offset}`);
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            return await resp.json();
+        } catch (e) {
+            console.error(`Failed to fetch articles for ${categoryName}:`, e);
+            return null;
+        }
+    }
+    
+    /**
+     * Expand a node by fetching its children from the API
+     */
+    async function expandNode(node) {
+        if (!node.data._expandable || node.children) return false;
+        
+        const categoryName = node.data.name;
+        console.log(`🔄 Expanding: ${categoryName}`);
+        
+        const data = await fetchCategoryChildren(categoryName);
+        if (!data || !data.children || data.children.length === 0) {
+            node.data._expandable = false;  // Mark as leaf
+            return false;
+        }
+        
+        // Convert API response to D3 hierarchy nodes
+        const newChildren = data.children.map(child => ({
+            name: child.name,
+            value: 1,
+            _expandable: child.hasChildren
+        }));
+        
+        // Add children to the node's data
+        node.data.children = newChildren;
+        
+        // Rebuild the hierarchy for this branch
+        // D3 needs us to re-run hierarchy() - but we can manually add children
+        const childHierarchies = newChildren.map(childData => {
+            const childNode = d3.hierarchy(childData);
+            childNode.parent = node;
+            childNode.depth = node.depth + 1;
+            return childNode;
+        });
+        
+        node.children = childHierarchies;
+        node.data._expandable = false;  // No longer expandable (now expanded)
+        
+        // Recalculate layout for the new nodes
+        clearDisplayCache();
+        
+        console.log(`✅ Expanded ${categoryName}: ${childHierarchies.length} children`);
+        return true;
+    }
+    
+    /**
+     * Recalculate partition layout for a node after expansion
+     * Assigns proper x0/x1/y0/y1 values to newly added children
+     */
+    function recalculatePartition(node) {
+        if (!node.children || node.children.length === 0) return;
+        
+        // Get the angular space this node occupies
+        const x0 = node.x0;
+        const x1 = node.x1;
+        const totalSpace = x1 - x0;
+        const y0 = node.y0 + 1;
+        
+        // Divide space equally among children (could be weighted by value)
+        const childCount = node.children.length;
+        const spacePerChild = totalSpace / childCount;
+        
+        node.children.forEach((child, i) => {
+            child.x0 = x0 + (i * spacePerChild);
+            child.x1 = x0 + ((i + 1) * spacePerChild);
+            child.y0 = y0;
+            child.y1 = y0 + 1;
+            child.current = { x0: child.x0, x1: child.x1, y0: child.y0, y1: child.y1 };
+            
+            // Assign colors based on parent's color
+            child._id = node._id * 1000 + i;  // Generate unique ID
+            child._color = node._color;
+            child._hoverColor = d3.color(child._color).brighter(0.3).toString();
+        });
+    }
+    
+    
+    
     /**
      * OPTIMIZED: Get descendants of a node up to maxDepth (avoids iterating all 13K nodes)
      */
@@ -579,11 +687,45 @@
             .attr("fill-opacity", 0)
             .style("cursor", d => d.children ? "pointer" : "default")
             .style("transition", "filter 0.15s ease")
-            .on("click", (event, d) => {
+            .on("click", async (event, d) => {
+                // If node has children, just zoom
                 if (d.children) {
                     zoomTo(d);
-                } else if (d.data.entities && d.data.entities.length > 0) {
+                    return;
+                }
+                
+                // If node is expandable (has children we haven't loaded yet)
+                if (d.data._expandable) {
+                    // Show loading indicator
+                    d3.select(event.target).style("opacity", 0.5);
+                    
+                    const expanded = await expandNode(d);
+                    
+                    // Remove loading indicator
+                    d3.select(event.target).style("opacity", 1);
+                    
+                    if (expanded) {
+                        // Recalculate partition layout for new children
+                        recalculatePartition(d);
+                        renderVisible();
+                        zoomTo(d);
+                    }
+                    return;
+                }
+                
+                // Leaf node - show entity panel (fetch articles)
+                if (d.data.entities && d.data.entities.length > 0) {
                     showEntityPanel(d);
+                } else {
+                    // Try to fetch articles dynamically
+                    const articles = await fetchCategoryArticles(d.data.name);
+                    if (articles && articles.articles.length > 0) {
+                        d.data.entities = articles.articles.map(a => ({
+                            name: a.name,
+                            views: 0  // Could fetch pageviews separately
+                        }));
+                        showEntityPanel(d);
+                    }
                 }
             })
             .on("mouseenter", function(event, d) {
