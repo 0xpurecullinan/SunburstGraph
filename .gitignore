@@ -12,6 +12,7 @@ ENV/
 # Cache directories
 .cache/
 .cache_wikidata/
+.cache_wikipedia/
 
 # IDE
 .idea/

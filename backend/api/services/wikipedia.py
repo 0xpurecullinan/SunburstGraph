@@ -70,6 +70,11 @@ async def get_subcategories(category_name: str, limit: int = 500) -> list[dict]:
             timeout=aiohttp.ClientTimeout(total=15)
         ) as resp:
             data = await resp.json()
+    except Exception as e:
+        print(f"❌ Error in get_subcategories for {category_name}: {e}")
+        import traceback
+        traceback.print_exc()
+        raise e
     
     members = data.get("query", {}).get("categorymembers", [])
     result = [

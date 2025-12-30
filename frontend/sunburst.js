@@ -11,7 +11,7 @@
     'use strict';
 
     const CONFIG = {
-        dataUrl: '../backend/sunburst_data_with_entities.json',
+        dataUrl: '/api/categories/root',
         width: 928,
         MAX_VISIBLE_CHILDREN: 6,
         VISIBLE_DEPTH_RANGE: 2,
@@ -82,13 +82,15 @@
      * Expand a node by fetching its children from the API
      */
     async function expandNode(node) {
-        if (!node.data._expandable || node.children) return false;
+        if (node.isLoading || !node.data._expandable || node.children) return false;
+        node.isLoading = true;
         
         const categoryName = node.data.name;
         console.log(`🔄 Expanding: ${categoryName}`);
         
         const data = await fetchCategoryChildren(categoryName);
         if (!data || !data.children || data.children.length === 0) {
+            node.isLoading = false;
             node.data._expandable = false;  // Mark as leaf
             return false;
         }
@@ -103,8 +105,7 @@
         // Add children to the node's data
         node.data.children = newChildren;
         
-        // Rebuild the hierarchy for this branch
-        // D3 needs us to re-run hierarchy() - but we can manually add children
+        // Create hierarchy for new children to attach them
         const childHierarchies = newChildren.map(childData => {
             const childNode = d3.hierarchy(childData);
             childNode.parent = node;
@@ -115,42 +116,50 @@
         node.children = childHierarchies;
         node.data._expandable = false;  // No longer expandable (now expanded)
         
-        // Recalculate layout for the new nodes
+        // RE-CALCULATE ENTIRE LAYOUT
+        // This ensures the parent wedge grows to accommodate children
+        // and all coordinates (x0, x1) remain consistent for zooming.
+        root.sum(d => d.value || 1);
+        
+        // Re-run partition layout
+        d3.partition()
+            .size([2 * Math.PI, root.height + 1])
+            (root);
+            
+        // Re-assign IDs and Colors to new nodes
+        // (Existing nodes keep their state, but need to re-verify IDs if we want persistency)
+        // Actually, we just need to property set props for new children
+        let maxId = 0;
+        root.each(d => {
+            if (d._id > maxId) maxId = d._id;
+        });
+        
+        childHierarchies.forEach((child, i) => {
+            child._id = maxId + 1 + i;
+            child.current = { x0: child.x0, x1: child.x1, y0: child.y0, y1: child.y1 };
+            
+            // Assign color based on top-level parent
+            let ancestor = child;
+            while (ancestor.depth > 1) ancestor = ancestor.parent;
+            child._color = colorScale(ancestor.data.name);
+            child._hoverColor = d3.color(child._color).brighter(0.3).toString();
+        });
+        
+        // Update 'current' for ALL nodes (target for tweening)
+        // We need to update d.current to match the NEW layout positions
+        // so that the zoom transition knows where to go.
+        // BUT: If we are zoomed in, we don't want everything jumping around?
+        // Actually, renderVisible uses d.current. 
+        // If we change d.x0/x1, we must update d.current instantly?
+        root.each(d => {
+             d.current = { x0: d.x0, x1: d.x1, y0: d.y0, y1: d.y1 };
+        });
+
         clearDisplayCache();
+        node.isLoading = false;
         
         console.log(`✅ Expanded ${categoryName}: ${childHierarchies.length} children`);
         return true;
-    }
-    
-    /**
-     * Recalculate partition layout for a node after expansion
-     * Assigns proper x0/x1/y0/y1 values to newly added children
-     */
-    function recalculatePartition(node) {
-        if (!node.children || node.children.length === 0) return;
-        
-        // Get the angular space this node occupies
-        const x0 = node.x0;
-        const x1 = node.x1;
-        const totalSpace = x1 - x0;
-        const y0 = node.y0 + 1;
-        
-        // Divide space equally among children (could be weighted by value)
-        const childCount = node.children.length;
-        const spacePerChild = totalSpace / childCount;
-        
-        node.children.forEach((child, i) => {
-            child.x0 = x0 + (i * spacePerChild);
-            child.x1 = x0 + ((i + 1) * spacePerChild);
-            child.y0 = y0;
-            child.y1 = y0 + 1;
-            child.current = { x0: child.x0, x1: child.x1, y0: child.y0, y1: child.y1 };
-            
-            // Assign colors based on parent's color
-            child._id = node._id * 1000 + i;  // Generate unique ID
-            child._color = node._color;
-            child._hoverColor = d3.color(child._color).brighter(0.3).toString();
-        });
     }
     
     
@@ -697,17 +706,18 @@
                 // If node is expandable (has children we haven't loaded yet)
                 if (d.data._expandable) {
                     // Show loading indicator
-                    d3.select(event.target).style("opacity", 0.5);
+                    const target = d3.select(event.target);
+                    target.style("opacity", 0.5).style("cursor", "wait");
                     
                     const expanded = await expandNode(d);
                     
                     // Remove loading indicator
-                    d3.select(event.target).style("opacity", 1);
+                    target.style("opacity", 1).style("cursor", "pointer");
                     
                     if (expanded) {
-                        // Recalculate partition layout for new children
-                        recalculatePartition(d);
+                        // Re-render all arcs with new layout positions
                         renderVisible();
+                        // Zoom into the expanded node
                         zoomTo(d);
                     }
                     return;
